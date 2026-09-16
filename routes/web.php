@@ -9,27 +9,32 @@ use App\Http\Controllers\Admin\CommentController;
 use App\Http\Controllers\Admin\ContactController as AdminContactController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\NewsletterSubscriberController;
+use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\SeoController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StaffController as AdminStaffController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\ArticleController;
-use App\Http\Controllers\ContactController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\StaffController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommentController as UserCommentController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LikeController;
+use App\Http\Controllers\NewsletterController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SaveController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SocialiteController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\LikeController;
-use App\Http\Controllers\PageController;
-use App\Http\Controllers\Admin\PageController as AdminPageController;
-use App\Http\Controllers\Admin\SeoController;
 use App\Http\Controllers\StaffArticleController;
+use App\Http\Controllers\StaffController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -41,11 +46,16 @@ Route::get('/staff', [StaffController::class, 'index'])->name('staff.index');
 Route::get('/staff/{staff}/articles', [StaffController::class, 'articles'])->name('staff.articles');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'showRobotsTxt'])->name('robots.txt');
-Route::get('/ads/click/{ad}', [\App\Http\Controllers\Admin\AdController::class, 'click'])->name('admin.ads.click');
-Route::get('/ads/impression/{ad}', [\App\Http\Controllers\Admin\AdController::class, 'impression'])->name('admin.ads.impression');
+Route::get('/ads/click/{ad}', [AdController::class, 'click'])->name('admin.ads.click');
+Route::get('/ads/impression/{ad}', [AdController::class, 'impression'])->name('admin.ads.impression');
 
 Route::get('/contact', [ContactController::class, 'index'])->name('contact.index');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
+
+Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->middleware('throttle:10,1')->name('newsletter.subscribe');
+Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])
+    ->middleware('signed')
+    ->name('newsletter.unsubscribe');
 
 Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('pages.privacy');
 Route::get('/terms-and-conditions', [PageController::class, 'terms'])->name('pages.terms');
@@ -55,6 +65,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
+    Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'email'])->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'reset'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.update');
     Route::get('/auth/google', [SocialiteController::class, 'redirect'])->name('google.login');
     Route::get('/auth/google/callback', [SocialiteController::class, 'callback'])->name('google.callback');
 
@@ -71,6 +85,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/like/{article}', [LikeController::class, 'toggle'])->name('profile.like.toggle');
+    Route::post('/profile/save/{article}', [SaveController::class, 'toggle'])->name('profile.save.toggle');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::post('/logout-admin', [AdminAuthController::class, 'logout'])->name('admin.logout');
     Route::post('/comments', [UserCommentController::class, 'store'])->name('comments.store');
@@ -80,12 +95,18 @@ Route::middleware('auth')->group(function () {
     })->name('verification.notice');
     Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
         $request->fulfill();
+
         return redirect()->route('dashboard')->with('success', 'ইমেইল ভেরিফিকেশন সফল!');
     })->middleware('signed')->name('verification.verify');
-    Route::post('/email/verification-notification', function (\Illuminate\Http\Request $request) {
+    Route::post('/email/verification-notification', function (Request $request) {
+        if ($request->user()->hasVerifiedEmail()) {
+            return redirect()->route('dashboard');
+        }
+
         $request->user()->sendEmailVerificationNotification();
+
         return back()->with('success', 'ভেরিফিকেশন ইমেইল আবার পাঠানো হয়েছে।');
-    })->name('verification.send');
+    })->middleware('throttle:6,1')->name('verification.send');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('staff')->name('staff.')->group(function () {
@@ -116,9 +137,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/articles', [AdminArticleController::class, 'index'])->name('articles.index');
     Route::get('/articles/create', [AdminArticleController::class, 'create'])->name('articles.create');
     Route::post('/articles', [AdminArticleController::class, 'store'])->name('articles.store');
+    Route::post('/articles/bulk', [AdminArticleController::class, 'bulk'])->name('articles.bulk');
     Route::get('/articles/{article}/edit', [AdminArticleController::class, 'edit'])->name('articles.edit');
     Route::put('/articles/{article}', [AdminArticleController::class, 'update'])->name('articles.update');
     Route::delete('/articles/{article}', [AdminArticleController::class, 'destroy'])->name('articles.destroy');
+    Route::post('/articles/upload-image', [AdminArticleController::class, 'uploadImage'])->name('articles.upload-image');
 
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::get('/categories/create', [CategoryController::class, 'create'])->name('categories.create');
@@ -164,6 +187,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/media', [MediaController::class, 'store'])->name('media.store');
     Route::put('/media/{medium}', [MediaController::class, 'update'])->name('media.update');
     Route::delete('/media/{medium}', [MediaController::class, 'destroy'])->name('media.destroy');
+    Route::get('/media/json', [MediaController::class, 'json'])->name('media.json');
+    Route::post('/media/upload-from-editor', [MediaController::class, 'uploadFromEditor'])->name('media.upload-from-editor');
 
     Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
     Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
@@ -171,6 +196,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/settings/clear-data', [SettingController::class, 'clearData'])->name('settings.clear-data');
 
     Route::get('/ads', [AdController::class, 'index'])->name('ads.index');
+    Route::get('/ads/history', [AdController::class, 'history'])->name('ads.history');
     Route::get('/ads/create', [AdController::class, 'create'])->name('ads.create');
     Route::post('/ads', [AdController::class, 'store'])->name('ads.store');
     Route::get('/ads/{ad}/edit', [AdController::class, 'edit'])->name('ads.edit');
@@ -192,4 +218,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/seo/redirects/{redirect}', [SeoController::class, 'redirectUpdate'])->name('seo.redirects.update');
     Route::delete('/seo/redirects/{redirect}', [SeoController::class, 'redirectDestroy'])->name('seo.redirects.destroy');
     Route::get('/seo/article/{article}/analysis', [SeoController::class, 'articleSeoAnalysis'])->name('seo.article-analysis');
+
+    Route::get('/newsletter', [NewsletterSubscriberController::class, 'index'])->name('newsletter.index');
+    Route::post('/newsletter/bulk', [NewsletterSubscriberController::class, 'bulk'])->name('newsletter.bulk');
+    Route::post('/newsletter/{subscriber}/toggle-active', [NewsletterSubscriberController::class, 'toggleActive'])->name('newsletter.toggle-active');
+    Route::delete('/newsletter/{subscriber}', [NewsletterSubscriberController::class, 'destroy'])->name('newsletter.destroy');
 });

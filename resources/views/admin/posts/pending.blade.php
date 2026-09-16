@@ -33,7 +33,7 @@
                     <p class="text-xs text-[#999] mt-0.5">{{ $article->category?->name_bn }}</p>
                 </td>
                 <td class="p-3 text-[#666] text-xs hidden md:table-cell">{{ $article->author?->name }}</td>
-                <td class="p-3 text-[#999] text-xs hidden lg:table-cell">{{ $article->created_at->diffForHumans() }}</td>
+                <td class="p-3 text-[#999] text-xs hidden lg:table-cell">{{ bn_age($article->created_at) }}</td>
                 <td class="p-3 text-right">
                     <div class="flex items-center justify-end gap-2">
                         <a href="{{ route('admin.articles.edit', $article) }}" class="bg-[#0d0d0d] dark:bg-[#333] text-white px-4 py-1.5 text-xs font-medium hover:bg-black dark:hover:bg-[#444] transition">পর্যালোচনা</a>

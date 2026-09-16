@@ -15,10 +15,11 @@
     <script>if(localStorage.getItem('darkMode')==='true'||(!localStorage.getItem('darkMode')&&window.matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');</script>
 </head>
 <body class="bg-[#f5f5f5] dark:bg-[#121212] text-[#1a1a1a] dark:text-[#e0e0e0] font-sans antialiased min-h-screen flex flex-col">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[9999] focus:bg-white focus:text-black focus:px-4 focus:py-2 focus:rounded">মূল কনটেন্টে যান</a>
     @include('partials.ads.popup')
     @include('partials.header')
     @include('partials.ads.header')
-    <main class="flex-1 w-full">
+    <main id="main" tabindex="-1" class="flex-1 w-full">
         @yield('content')
     </main>
     @include('partials.ads.footer')

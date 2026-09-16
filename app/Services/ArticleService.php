@@ -3,16 +3,16 @@
 namespace App\Services;
 
 use App\Models\Article;
-use App\Models\ArticleTag;
 use Illuminate\Support\Str;
 
 class ArticleService
 {
     public function generateUniqueSlug(string $title, ?int $ignoreId = null): string
     {
-        $slug = !empty($title) ? Str::slug($title) : '';
+        $slug = ! empty($title) ? Str::slug($title) : '';
         if (empty($slug)) {
-            $slug = 'article-' . Str::random(8);
+            $slug = 'article-'.Str::random(8);
+
             return $slug;
         }
 
@@ -20,7 +20,7 @@ class ArticleService
         $count = 1;
 
         while ($this->slugExists($slug, $ignoreId)) {
-            $slug = $originalSlug . '-' . $count;
+            $slug = $originalSlug.'-'.$count;
             $count++;
         }
 
@@ -33,6 +33,7 @@ class ArticleService
         if ($ignoreId) {
             $query->where('id', '!=', $ignoreId);
         }
+
         return $query->exists();
     }
 
@@ -42,6 +43,7 @@ class ArticleService
         $words = preg_split('/\s+/u', trim($text));
         $wordCount = count($words);
         $minutes = (int) ceil($wordCount / 200);
+
         return max(1, $minutes);
     }
 }

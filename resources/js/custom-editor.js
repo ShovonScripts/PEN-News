@@ -4,7 +4,6 @@ class CustomEditor {
         this.options = Object.assign({
             height: 400,
             placeholder: '',
-            mediaLibraryUrl: null,
         }, options);
 
         this.isSource = false;
@@ -17,6 +16,13 @@ class CustomEditor {
         this.statusBar = null;
         this.overlay = null;
 
+        this.form = null;
+        this.titleInput = null;
+        this.draftKey = null;
+        this.submittedKey = null;
+        this.isDirty = false;
+        this.draftNotice = null;
+
         this.init();
     }
 
@@ -24,7 +30,134 @@ class CustomEditor {
         this.buildUI();
         this.syncContent();
         this.bindEvents();
+        this.initGuardsAndDrafts();
         this.textarea.style.display = 'none';
+    }
+
+    markDirty() {
+        this.isDirty = true;
+    }
+
+    clearDirty() {
+        this.isDirty = false;
+    }
+
+    initGuardsAndDrafts() {
+        this.form = this.textarea.closest('form');
+        if (!this.form) return;
+
+        this.titleInput = this.form.querySelector('input[name="title_bn"]')
+            || this.form.querySelector('input[type="text"]:not([disabled])');
+        if (this.titleInput) {
+            this.titleInput.addEventListener('input', () => this.markDirty());
+        }
+
+        // Page-specific key: article id from the edit form's action, 'new' on create.
+        const match = (this.form.getAttribute('action') || '').match(/\/(\d+)(?:\/|$)/);
+        const pageId = match ? match[1] : 'new';
+        this.draftKey = 'ce_draft_' + pageId;
+        this.submittedKey = 'ce_submitted_' + pageId;
+
+        // Warn before leaving with unsaved changes.
+        window.addEventListener('beforeunload', (e) => {
+            if (this.isDirty) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        // Draft autosave every 30s while dirty.
+        setInterval(() => {
+            if (!this.isDirty) return;
+            this.saveDraft();
+        }, 30000);
+
+        this.offerDraft();
+    }
+
+    saveDraft() {
+        if (!this.draftKey) return;
+        try {
+            const payload = {
+                title: this.titleInput ? this.titleInput.value : '',
+                html: this.contentEditable.innerHTML,
+                ts: Date.now(),
+            };
+            localStorage.setItem(this.draftKey, JSON.stringify(payload));
+        } catch (e) { /* storage full / unavailable */ }
+    }
+
+    clearDraft() {
+        try {
+            localStorage.setItem(this.submittedKey, String(Date.now()));
+            localStorage.removeItem(this.draftKey);
+            this.removeDraftNotice();
+        } catch (e) {}
+    }
+
+    offerDraft() {
+        let draft = null;
+        let submittedAt = 0;
+        try {
+            const raw = localStorage.getItem(this.draftKey);
+            if (!raw) return;
+            draft = JSON.parse(raw);
+            submittedAt = parseInt(localStorage.getItem(this.submittedKey) || '0', 10);
+        } catch (e) { return; }
+
+        if (!draft || typeof draft.ts !== 'number' || draft.ts <= submittedAt) {
+            try { localStorage.removeItem(this.draftKey); } catch (e) {}
+            return;
+        }
+        if ((draft.html || '') === (this.textarea.value || '') && !draft.title) return;
+
+        this.showDraftNotice(draft);
+    }
+
+    showDraftNotice(draft) {
+        this.removeDraftNotice();
+
+        const savedAt = new Date(draft.ts).toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+
+        this.draftNotice = document.createElement('div');
+        this.draftNotice.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-[100002] bg-[#0d0d0d] dark:bg-white text-white dark:text-[#121212] text-sm px-4 py-3 rounded shadow-lg flex items-center gap-3 max-w-[92vw]';
+        this.draftNotice.innerHTML =
+            '<span>স্বয়ংক্রিয়ভাবে সংরক্ষিত ড্রাফট আছে (' + savedAt + ')।</span>';
+
+        const restoreBtn = document.createElement('button');
+        restoreBtn.type = 'button';
+        restoreBtn.textContent = 'ড্রাফট ফিরিয়ে আনুন';
+        restoreBtn.className = 'bg-[#E02020] text-white px-3 py-1.5 rounded text-xs font-medium hover:bg-red-700 transition shrink-0';
+        restoreBtn.addEventListener('click', () => this.restoreDraft(draft));
+
+        const dismissBtn = document.createElement('button');
+        dismissBtn.type = 'button';
+        dismissBtn.textContent = 'উপেক্ষা করুন';
+        dismissBtn.className = 'border border-white/40 dark:border-[#444] px-3 py-1.5 rounded text-xs hover:bg-white/10 dark:hover:bg-black/10 transition shrink-0';
+        dismissBtn.addEventListener('click', () => {
+            try { localStorage.removeItem(this.draftKey); } catch (e) {}
+            this.removeDraftNotice();
+        });
+
+        this.draftNotice.appendChild(restoreBtn);
+        this.draftNotice.appendChild(dismissBtn);
+        document.body.appendChild(this.draftNotice);
+    }
+
+    removeDraftNotice() {
+        if (this.draftNotice) {
+            this.draftNotice.remove();
+            this.draftNotice = null;
+        }
+    }
+
+    restoreDraft(draft) {
+        this.contentEditable.innerHTML = draft.html || '';
+        this.sourceArea.value = draft.html || '';
+        if (this.titleInput && draft.title) this.titleInput.value = draft.title;
+        this.syncContent();
+        this.markDirty();
+        this.removeDraftNotice();
     }
 
     buildUI() {
@@ -68,14 +201,13 @@ class CustomEditor {
             <span class="ce-divider"></span>
             <select class="ce-select" data-cmd="fontSize" title="ফন্ট সাইজ">
                 <option value="">সাইজ</option>
-                <option value="5">১০</option>
-                <option value="6">১২</option>
-                <option value="7">১৪</option>
-                <option value="3">১৬</option>
-                <option value="4">১৮</option>
-                <option value="5">২০</option>
-                <option value="6">২৪</option>
-                <option value="7">৩২</option>
+                <option value="1">১০</option>
+                <option value="2">১২</option>
+                <option value="3">১৪</option>
+                <option value="4">১৬</option>
+                <option value="5">১৮</option>
+                <option value="6">২০</option>
+                <option value="7">২৪</option>
             </select>
             <select class="ce-select" data-cmd="formatBlock" title="ফরম্যাট">
                 <option value="">ফরম্যাট</option>
@@ -128,6 +260,7 @@ class CustomEditor {
         });
 
         this.contentEditable.addEventListener('input', () => {
+            this.markDirty();
             this.syncContent();
         });
 
@@ -140,13 +273,16 @@ class CustomEditor {
         });
 
         this.sourceArea.addEventListener('input', () => {
+            this.markDirty();
             this.textarea.value = this.sourceArea.value;
         });
 
-        const form = this.textarea.closest('form');
-        if (form) {
-            form.addEventListener('submit', () => {
+        this.form = this.textarea.closest('form');
+        if (this.form) {
+            this.form.addEventListener('submit', () => {
                 this.syncContent();
+                this.clearDirty();
+                this.clearDraft();
             });
         }
 
@@ -155,7 +291,12 @@ class CustomEditor {
                 e.preventDefault();
                 this.syncContent();
                 const form = this.textarea.closest('form');
-                if (form) form.submit();
+                if (form) {
+                    if (typeof window.showToast === 'function') window.showToast('সংরক্ষণ করা হচ্ছে...');
+                    this.clearDirty();
+                    if (typeof form.requestSubmit === 'function') form.requestSubmit();
+                    else form.submit();
+                }
             }
         });
     }
@@ -322,12 +463,12 @@ class CustomEditor {
     }
 
     showImageDialog() {
-        if (this.options.mediaLibraryUrl) {
-            this.openMediaLibrary();
-        } else {
-            const url = prompt('ছবির URL দিন:');
-            if (url) this.insertImage(url);
+        if (typeof window.openMediaLibraryForEditor === 'function') {
+            window.openMediaLibraryForEditor((url) => this.insertImage(url));
+            return;
         }
+        const url = prompt('ছবির URL দিন (অথবা লোকাল ফাইলের পাথ):');
+        if (url) this.insertImage(url);
     }
 
     insertImage(url) {
@@ -335,23 +476,11 @@ class CustomEditor {
         document.execCommand('insertHTML', false, img);
         this.syncContent();
     }
-
-    openMediaLibrary() {
-        if (typeof window.openMediaLibraryForEditor === 'function') {
-            window.mediaEditorCallback = (url) => {
-                this.insertImage(url);
-                window.mediaEditorCallback = null;
-            };
-            window.openMediaLibraryForEditor();
-        }
-    }
 }
 
 // Auto-init on page load
 document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('[data-editor]').forEach(el => {
-        new CustomEditor(el, {
-            mediaLibraryUrl: el.dataset.mediaUrl || null,
-        });
+        new CustomEditor(el);
     });
 });

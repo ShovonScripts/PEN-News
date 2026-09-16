@@ -8,7 +8,7 @@
         <div class="flex items-center gap-4">
             @if($staff->photo)
             <div class="w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden bg-[#0d0d0d] shrink-0">
-                <img src="{{ $staff->photo }}" alt="" class="w-full h-full object-cover">
+                <img loading="lazy" src="{{ $staff->photo_url }}" alt="" class="w-full h-full object-cover">
             </div>
             @else
             <div class="w-16 h-16 md:w-20 md:h-20 rounded-full bg-[#0d0d0d] dark:bg-[#1a1a1a] flex items-center justify-center shrink-0 border-2 border-[#E02020]">
@@ -26,13 +26,13 @@
                 @endif
             </div>
         </div>
-        <p class="text-xs text-[#999] dark:text-[#777] mt-4">{{ $articles->total() }} টি প্রকাশিত সংবাদ</p>
+        <p class="text-xs text-[#999] dark:text-[#9a9a9a] mt-4">{{ $articles->total() }} টি প্রকাশিত সংবাদ</p>
     </div>
 
     @if($articles->isEmpty())
         <div class="text-center py-16 bg-white dark:bg-[#1e1e1e] border border-[#e0e0e0] dark:border-[#333]">
             <svg class="h-12 w-12 text-[#ccc] dark:text-[#444] mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
-            <p class="text-sm text-[#999] dark:text-[#777]">এই প্রতিবেদকের কোনো সংবাদ পাওয়া যায়নি।</p>
+            <p class="text-sm text-[#999] dark:text-[#9a9a9a]">এই প্রতিবেদকের কোনো সংবাদ পাওয়া যায়নি।</p>
         </div>
     @else
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -44,7 +44,7 @@
                         @if($article->has_video)
                         @include('partials.youtube-embed', ['videoUrl' => $article->video_url, 'mode' => 'thumb'])
                         @elseif($article->featured_image)
-                        <img src="{{ $article->featured_image }}" alt="" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
+                        <img loading="lazy" src="{{ $article->featured_image_url }}" alt="" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
                         @endif
                     </div>
                     <div class="p-3 {{ $loop->first ? 'flex flex-col justify-center' : '' }}">
@@ -57,7 +57,7 @@
                         @if($article->excerpt_bn)
                         <p class="text-sm text-[#666] dark:text-[#999] mt-1 leading-relaxed line-clamp-2">{{ Str::limit($article->excerpt_bn, $loop->first ? 200 : 100) }}</p>
                         @endif
-                        <p class="text-xs text-[#999] dark:text-[#777] mt-2">{{ $article->published_at?->diffForHumans() }}</p>
+                        <p class="text-xs text-[#999] dark:text-[#9a9a9a] mt-2">{{ bn_age($article->published_at) }}</p>
                     </div>
                 </a>
                 @endforeach

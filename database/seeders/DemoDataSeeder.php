@@ -7,17 +7,15 @@ use App\Models\ArchiveDocument;
 use App\Models\Article;
 use App\Models\ArticleLike;
 use App\Models\ArticleTag;
-use App\Models\Category;
 use App\Models\Comment;
-use App\Models\District;
-use App\Models\Media;
+use App\Models\Contact;
 use App\Models\Redirect;
 use App\Models\SavedArticle;
 use App\Models\Setting;
-use App\Models\Staff;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class DemoDataSeeder extends Seeder
@@ -30,7 +28,6 @@ class DemoDataSeeder extends Seeder
         $this->seedArticleLikes();
         $this->seedSavedArticles();
         $this->seedArchiveDocuments();
-        $this->seedMedia();
         $this->seedRedirects();
         $this->seedSettings();
         $this->seedContacts();
@@ -50,7 +47,7 @@ class DemoDataSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
-        $this->command->info("Admin: admin@penews.com / admin123");
+        $this->command->info('Admin: admin@penews.com / admin123');
 
         $editor = User::updateOrCreate(
             ['email' => 'reporter@penews.com'],
@@ -63,7 +60,7 @@ class DemoDataSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
-        $this->command->info("Editor/Reporter: reporter@penews.com / reporter123");
+        $this->command->info('Editor/Reporter: reporter@penews.com / reporter123');
 
         $user = User::updateOrCreate(
             ['email' => 'user@penews.com'],
@@ -76,7 +73,7 @@ class DemoDataSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
-        $this->command->info("Regular User: user@penews.com / user123");
+        $this->command->info('Regular User: user@penews.com / user123');
     }
 
     private function seedComments(): void
@@ -111,7 +108,7 @@ class DemoDataSeeder extends Seeder
 
         foreach ($articles as $article) {
             $tags = array_rand(array_flip($tagPool), rand(2, 4));
-            foreach ((array)$tags as $tag) {
+            foreach ((array) $tags as $tag) {
                 ArticleTag::firstOrCreate(
                     ['article_id' => $article->id, 'tag' => $tag]
                 );
@@ -175,32 +172,6 @@ class DemoDataSeeder extends Seeder
         $this->command->info('Archive documents seeded.');
     }
 
-    private function seedMedia(): void
-    {
-        $mediaItems = [
-            ['name' => 'demo-news-1.jpg', 'alt_text' => 'শিক্ষা সংবাদ ১', 'folder' => 'news'],
-            ['name' => 'demo-news-2.jpg', 'alt_text' => 'শিক্ষা সংবাদ ২', 'folder' => 'news'],
-            ['name' => 'demo-featured.jpg', 'alt_text' => 'ফিচারড ইমেজ', 'folder' => 'featured'],
-            ['name' => 'demo-editorial.jpg', 'alt_text' => 'সম্পাদকীয়', 'folder' => 'editorial'],
-        ];
-
-        foreach ($mediaItems as $item) {
-            Media::firstOrCreate(
-                ['name' => $item['name']],
-                [
-                    'file_name' => $item['name'],
-                    'path' => "media/{$item['folder']}/{$item['name']}",
-                    'mime_type' => 'image/jpeg',
-                    'size' => rand(50000, 200000),
-                    'alt_text' => $item['alt_text'],
-                    'credit' => 'PEN News',
-                    'folder' => $item['folder'],
-                ]
-            );
-        }
-        $this->command->info('Media items seeded.');
-    }
-
     private function seedRedirects(): void
     {
         $redirects = [
@@ -220,7 +191,7 @@ class DemoDataSeeder extends Seeder
 
     private function seedContacts(): void
     {
-        if (!class_exists(\App\Models\Contact::class) || !\Illuminate\Support\Facades\Schema::hasTable('contacts')) {
+        if (! class_exists(Contact::class) || ! Schema::hasTable('contacts')) {
             return;
         }
 
@@ -257,7 +228,7 @@ class DemoDataSeeder extends Seeder
         ];
 
         foreach ($contacts as $c) {
-            \App\Models\Contact::firstOrCreate(
+            Contact::firstOrCreate(
                 ['email' => $c['email'], 'subject' => $c['subject']],
                 $c
             );

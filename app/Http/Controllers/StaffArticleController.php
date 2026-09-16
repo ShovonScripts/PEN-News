@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ArticleStatus;
 use App\Models\Article;
 use App\Models\ArticleTag;
 use App\Models\Category;
-use App\Enums\ArticleStatus;
 use App\Services\ArticleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,18 +15,21 @@ use Illuminate\View\View;
 class StaffArticleController extends Controller
 {
     public function __construct(private ArticleService $articleService) {}
+
     public function index(): View
     {
         $articles = Article::where('author_id', Auth::id())
             ->with(['category', 'staff', 'staffs'])
             ->latest()
             ->paginate(20);
+
         return view('staff.articles.index', compact('articles'));
     }
 
     public function create(): View
     {
         $categories = Category::where('is_active', true)->orderBy('order')->get();
+
         return view('staff.articles.create', compact('categories'));
     }
 
@@ -40,16 +43,19 @@ class StaffArticleController extends Controller
             'featured_image' => 'nullable|string|max:500',
             'video_url' => 'nullable|string|max:500',
             'tags' => 'nullable|string',
+            'action' => 'required|in:save,submit',
         ]);
 
         $validated['slug'] = $this->articleService->generateUniqueSlug($validated['title_bn']);
         $validated['author_id'] = Auth::id();
-        $validated['status'] = ArticleStatus::DRAFT->value;
+        $validated['status'] = $validated['action'] === 'submit'
+            ? ArticleStatus::SUBMITTED->value
+            : ArticleStatus::DRAFT->value;
         $validated['reading_time_minutes'] = $this->articleService->calculateReadingTime($validated['body_bn']);
 
         $article = Article::create($validated);
 
-        if (!empty($validated['tags'])) {
+        if (! empty($validated['tags'])) {
             $tags = explode(',', $validated['tags']);
             foreach ($tags as $tag) {
                 ArticleTag::create([
@@ -60,7 +66,9 @@ class StaffArticleController extends Controller
         }
 
         return redirect()->route('staff.articles.index')
-            ->with('success', 'খসড়া সংরক্ষিত হয়েছে!');
+            ->with('success', $validated['action'] === 'submit'
+                ? 'পর্যালোচনার জন্য জমা দেওয়া হয়েছে!'
+                : 'খসড়া সংরক্ষিত হয়েছে!');
     }
 
     public function edit(Article $article): View
@@ -69,6 +77,7 @@ class StaffArticleController extends Controller
             abort(403);
         }
         $categories = Category::where('is_active', true)->orderBy('order')->get();
+
         return view('staff.articles.edit', compact('article', 'categories'));
     }
 
@@ -100,7 +109,7 @@ class StaffArticleController extends Controller
             'reading_time_minutes' => $this->articleService->calculateReadingTime($validated['body_bn']),
         ]);
 
-        if (!empty($validated['tags'])) {
+        if (! empty($validated['tags'])) {
             $article->tags()->delete();
             $tags = explode(',', $validated['tags']);
             foreach ($tags as $tag) {
@@ -124,6 +133,7 @@ class StaffArticleController extends Controller
             abort(403);
         }
         $article->delete();
+
         return redirect()->route('staff.articles.index')->with('success', 'আর্টিকেল ডিলিট করা হয়েছে!');
     }
 }

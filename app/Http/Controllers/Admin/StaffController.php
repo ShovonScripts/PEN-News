@@ -13,6 +13,7 @@ class StaffController extends Controller
     public function index(): View
     {
         $staff = Staff::orderBy('order')->orderBy('staff_type')->paginate(20);
+
         return view('admin.staff.index', compact('staff'));
     }
 
@@ -79,6 +80,7 @@ class StaffController extends Controller
     public function destroy(Staff $staff): RedirectResponse
     {
         $staff->delete();
+
         return redirect()->route('admin.staff.index')
             ->with('success', 'স্টাফ ডিলিট করা হয়েছে।');
     }

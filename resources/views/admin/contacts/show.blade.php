@@ -25,7 +25,7 @@
             <div class="flex items-start justify-between mb-4">
                 <div>
                     <h2 class="text-lg font-bold dark:text-white">{{ $contact->subject }}</h2>
-                    <p class="text-xs text-[#999] mt-1">{{ $contact->created_at->format('M d, Y - h:i A') }}</p>
+                    <p class="text-xs text-[#999] mt-1">{{ bn_date_long($contact->created_at) }}</p>
                 </div>
                 @if($contact->read_at)
                 <span class="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 shrink-0">পঠিত</span>
@@ -42,7 +42,7 @@
             <div class="flex items-center gap-2 mb-3">
                 <svg class="h-4 w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
                 <h3 class="text-sm font-bold dark:text-white">আপনার জবাব</h3>
-                <span class="text-xs text-[#999]">{{ $contact->replied_at->format('M d, Y - h:i A') }}</span>
+                <span class="text-xs text-[#999]">{{ bn_date_long($contact->replied_at) }}</span>
             </div>
             <div class="bg-green-50 dark:bg-green-900/10 p-4 border border-green-200 dark:border-green-800">
                 <p class="text-sm leading-relaxed dark:text-[#e0e0e0] whitespace-pre-wrap">{{ $contact->reply }}</p>
@@ -56,7 +56,7 @@
             <h3 class="text-sm font-bold mb-4 dark:text-white">জবাব দিন</h3>
             <form method="POST" action="{{ route('admin.contacts.reply', $contact) }}">
                 @csrf
-                <textarea name="reply" rows="6" class="w-full border border-[#e0e0e0] dark:border-[#444] bg-white dark:bg-[#2a2a2a] text-sm px-3 py-2.5 focus:border-[#E02020] dark:focus:border-[#ff6b6b] focus:outline-none dark:text-white resize-y" placeholder="আপনার জবাব লিখুন..." required></textarea>
+                    <textarea name="reply" id="contact-reply" rows="6" class="w-full border border-[#e0e0e0] dark:border-[#444] bg-white dark:bg-[#2a2a2a] text-sm px-3 py-2.5 focus:border-[#E02020] dark:focus:border-[#ff6b6b] focus:outline-none dark:text-white resize-y @error('reply') border-red-500 @enderror" placeholder="আপনার জবাব লিখুন..." required>{{ old('reply') }}</textarea>
                 @error('reply') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
                 <div class="flex justify-end mt-4">
                     <button type="submit" class="bg-[#E02020] hover:bg-red-700 text-white text-xs font-medium px-5 py-2.5 transition">জবাব পাঠান</button>
@@ -88,18 +88,18 @@
             @endif
             <div>
                 <p class="text-xs text-[#999]">পাঠানোর সময়</p>
-                <p class="text-sm dark:text-white">{{ $contact->created_at->format('M d, Y - h:i A') }}</p>
+                <p class="text-sm dark:text-white">{{ bn_date_long($contact->created_at) }}</p>
             </div>
             @if($contact->read_at)
             <div>
                 <p class="text-xs text-[#999]">পঠিত হয়েছে</p>
-                <p class="text-sm dark:text-white">{{ $contact->read_at->format('M d, Y - h:i A') }}</p>
+                <p class="text-sm dark:text-white">{{ bn_date_long($contact->read_at) }}</p>
             </div>
             @endif
             @if($contact->replied_at)
             <div>
                 <p class="text-xs text-[#999]">জবাব দেওয়া হয়েছে</p>
-                <p class="text-sm dark:text-white">{{ $contact->replied_at->format('M d, Y - h:i A') }}</p>
+                <p class="text-sm dark:text-white">{{ bn_date_long($contact->replied_at) }}</p>
             </div>
             @endif
         </div>

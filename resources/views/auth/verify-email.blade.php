@@ -14,7 +14,15 @@
             <h1 class="text-2xl font-bold mb-4 dark:text-white">আপনার ইমেইল ভেরিফাই করুন</h1>
 
             @if (session('success'))
-                <div class="bg-green-50 dark:bg-green-950/20 border-l-4 border-green-600 p-4 mb-6 text-sm text-green-800 dark:text-green-400 text-left">{{ session('success') }}</div>
+                <div class="alert-success mb-6 text-left">{{ session('success') }}</div>
+            @endif
+
+            @if ($errors->any())
+                <div class="alert-error mb-6 text-left" role="alert">
+                    @foreach ($errors->all() as $error)
+                        <p class="text-sm">{{ $error }}</p>
+                    @endforeach
+                </div>
             @endif
 
             <p class="text-[#666] dark:text-[#999] mb-4">
@@ -30,7 +38,7 @@
                 </button>
             </form>
 
-            <p class="text-xs text-[#999] dark:text-[#777] mt-4">
+            <p class="text-xs text-[#999] dark:text-[#9a9a9a] mt-4">
                 ভেরিফিকেশন না পেলে স্প্যাম ফোল্ডার চেক করুন।
             </p>
         </div>

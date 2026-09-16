@@ -50,6 +50,7 @@ class DashboardController extends Controller
             ->get()
             ->map(function ($article) use ($viewCounts) {
                 $article->view_count = $viewCounts[$article->id] ?? 0;
+
                 return $article;
             })
             ->sortByDesc('view_count')

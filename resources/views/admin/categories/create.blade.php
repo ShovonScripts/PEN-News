@@ -6,36 +6,42 @@
     <form method="POST" action="{{ route('admin.categories.store') }}" class="space-y-4">
         @csrf
         <div>
-            <label class="block text-sm font-medium text-[#666] mb-1">নাম (বাংলা) *</label>
-            <input type="text" name="name_bn" value="{{ old('name_bn') }}" required class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">
+            <label for="category-name-bn" class="block text-sm font-medium text-[#666] mb-1">নাম (বাংলা) *</label>
+            <input type="text" id="category-name-bn" name="name_bn" value="{{ old('name_bn') }}" required class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">
+            @error('name_bn')<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ $message }}</p>@enderror
         </div>
         <div>
-            <label class="block text-sm font-medium text-[#666] mb-1">Name (English) *</label>
-            <input type="text" name="name_en" value="{{ old('name_en') }}" required class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">
+            <label for="category-name-en" class="block text-sm font-medium text-[#666] mb-1">Name (English) *</label>
+            <input type="text" id="category-name-en" name="name_en" value="{{ old('name_en') }}" required class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">
+            @error('name_en')<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ $message }}</p>@enderror
         </div>
         <div>
-            <label class="block text-sm font-medium text-[#666] mb-1">প্যারেন্ট বিভাগ (ফাঁকা রাখলে মূল বিভাগ)</label>
-            <select name="parent_id" class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0d0d0d]">
+            <label for="category-parent" class="block text-sm font-medium text-[#666] mb-1">প্যারেন্ট বিভাগ (ফাঁকা রাখলে মূল বিভাগ)</label>
+            <select id="category-parent" name="parent_id" class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0d0d0d]">
                 <option value="">— মূল বিভাগ —</option>
                 @foreach($parents as $parent)
                 <option value="{{ $parent->id }}" @selected(old('parent_id') == $parent->id)>{{ $parent->name_bn }} ({{ $parent->name_en }})</option>
                 @endforeach
             </select>
+            @error('parent_id')<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ $message }}</p>@enderror
         </div>
         <div>
-            <label class="block text-sm font-medium text-[#666] mb-1">স্লাগ (ফাঁকা রাখলে অটো)</label>
-            <input type="text" name="slug" value="{{ old('slug') }}" class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">
+            <label for="category-slug" class="block text-sm font-medium text-[#666] mb-1">স্লাগ (ফাঁকা রাখলে অটো)</label>
+            <input type="text" id="category-slug" name="slug" value="{{ old('slug') }}" class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">
+            @error('slug')<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ $message }}</p>@enderror
         </div>
         <div>
-            <label class="block text-sm font-medium text-[#666] mb-1">বিবরণ</label>
-            <textarea name="description" rows="2" class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">{{ old('description') }}</textarea>
+            <label for="category-description" class="block text-sm font-medium text-[#666] mb-1">বিবরণ</label>
+            <textarea id="category-description" name="description" rows="2" class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">{{ old('description') }}</textarea>
+            @error('description')<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ $message }}</p>@enderror
         </div>
         <div>
-            <label class="block text-sm font-medium text-[#666] mb-1">অর্ডার</label>
-            <input type="number" name="order" value="{{ old('order', 0) }}" class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">
+            <label for="category-order" class="block text-sm font-medium text-[#666] mb-1">অর্ডার</label>
+            <input type="number" id="category-order" name="order" value="{{ old('order', 0) }}" class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">
+            @error('order')<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ $message }}</p>@enderror
         </div>
         <div>
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" value="1" checked class="accent-[#0d0d0d]"> সক্রিয়</label>
+            <label for="category-is-active" class="flex items-center gap-2 text-sm"><input type="checkbox" id="category-is-active" name="is_active" value="1" checked class="accent-[#0d0d0d]"> সক্রিয়</label>
         </div>
         <div class="pt-2"><button type="submit" class="bg-[#E02020] text-white px-6 py-2.5 text-sm font-medium hover:bg-red-700 transition">সংরক্ষণ</button></div>
     </form>

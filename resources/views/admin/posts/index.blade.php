@@ -105,7 +105,7 @@
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 bg-[#f5f5f5] border border-[#e0e0e0] shrink-0 flex items-center justify-center text-[#ccc] text-xs overflow-hidden">
                             @if($article->featured_image)
-                            <img src="{{ $article->featured_image }}" alt="" class="w-full h-full object-cover">
+                            <img loading="lazy" src="{{ $article->featured_image_url }}" alt="" class="w-full h-full object-cover">
                             @else
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                             @endif
@@ -141,7 +141,7 @@
                     </div>
                 </td>
                 <td class="p-3 text-[#999] text-xs hidden sm:table-cell">{{ number_format($article->pageViews()->count()) }}</td>
-                <td class="p-3 text-[#999] text-xs hidden lg:table-cell">{{ $article->published_at?->format('d/m/Y H:i') ?? $article->created_at->format('d/m/Y') }}</td>
+                <td class="p-3 text-[#999] text-xs hidden lg:table-cell">{{ bn_date_time($article->published_at ?? $article->created_at) }}</td>
                 <td class="p-3 text-right">
                     <div class="flex items-center justify-end gap-1">
                         <a href="{{ route('article.show', $article->slug) }}" target="_blank" class="text-[#999] hover:text-[#0d0d0d] p-1.5 transition" title="প্রিভিউ">

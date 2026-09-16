@@ -6,7 +6,7 @@
             <div class="md:col-span-4">
                 <a href="/" class="inline-block">
                     @if(\App\Models\Setting::get('site_logo'))
-                        <img src="{{ Storage::url(\App\Models\Setting::get('site_logo')) }}" alt="{{ config('app.name') }}" class="h-10 w-auto">
+                        <img loading="lazy" src="{{ Storage::url(\App\Models\Setting::get('site_logo')) }}" alt="{{ config('app.name') }}" class="h-10 w-auto">
                     @else
                         <span class="font-serif font-bold text-3xl tracking-tight text-white">PEN</span>
                     @endif
@@ -52,13 +52,13 @@
             <div class="md:col-span-2">
                 <h4 class="font-semibold text-sm text-white/80 mb-5 uppercase tracking-wider">দ্রুত লিংক</h4>
                 <ul class="space-y-3 text-sm">
-                    <li><a href="/" class="text-white/50 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>প্রথম পাতা</a></li>
-                    <li><a href="{{ route('staff.index') }}" class="text-white/50 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>আমাদের টিম</a></li>
-                    <li><a href="{{ route('contact.index') }}" class="text-white/50 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>যোগাযোগ</a></li>
-                    <li><a href="{{ route('archive.index') }}" class="text-white/50 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>আর্কাইভ</a></li>
-                    <li><a href="{{ route('search.index') }}" class="text-white/50 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>অনুসন্ধান</a></li>
-                    <li><a href="{{ route('pages.privacy') }}" class="text-white/50 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>প্রাইভেসি পলিসি</a></li>
-                    <li><a href="{{ route('pages.terms') }}" class="text-white/50 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>শর্তাবলী</a></li>
+                    <li><a href="/" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>প্রথম পাতা</a></li>
+                    <li><a href="{{ route('staff.index') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>আমাদের টিম</a></li>
+                    <li><a href="{{ route('contact.index') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>যোগাযোগ</a></li>
+                    <li><a href="{{ route('archive.index') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>আর্কাইভ</a></li>
+                    <li><a href="{{ route('search.index') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>অনুসন্ধান</a></li>
+                    <li><a href="{{ route('pages.privacy') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>প্রাইভেসি পলিসি</a></li>
+                    <li><a href="{{ route('pages.terms') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>শর্তাবলী</a></li>
                 </ul>
             </div>
 
@@ -67,7 +67,7 @@
                 <h4 class="font-semibold text-sm text-white/80 mb-5 uppercase tracking-wider">বিষয়</h4>
                 <ul class="space-y-3 text-sm columns-2">
                     @foreach($footerCategories as $cat)
-                    <li><a href="{{ route('article.category', $cat->slug) }}" class="text-white/50 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020] shrink-0"></span>{{ $cat->name_bn }}</a></li>
+                    <li><a href="{{ route('article.category', $cat->slug) }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020] shrink-0"></span>{{ $cat->name_bn }}</a></li>
                     @endforeach
                 </ul>
             </div>
@@ -77,7 +77,7 @@
                 <h4 class="font-semibold text-sm text-white/80 mb-5 uppercase tracking-wider">যোগাযোগ</h4>
                 <ul class="space-y-4 text-sm">
                     <li>
-                        <a href="mailto:info@primaryeducationnetwork.com" class="text-white/50 hover:text-white transition flex items-start gap-3">
+                        <a href="mailto:info@primaryeducationnetwork.com" class="text-white/70 hover:text-white transition flex items-start gap-3">
                             <svg class="h-4 w-4 shrink-0 mt-0.5 text-white/30" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                             <span>info@primaryeducationnetwork.com</span>
                         </a>
@@ -92,8 +92,8 @@
 
         {{-- Bottom Bar --}}
         <div class="border-t border-white/10 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p class="text-xs text-white/35">&copy; {{ date('Y') }} <a href="/" class="hover:text-white/60 transition">PEN News</a>. সর্বস্বত্ব সংরক্ষিত।</p>
-            <p class="text-xs text-white/35">
+            <p class="text-xs text-white/70">&copy; {{ date('Y') }} <a href="/" class="hover:text-white/60 transition">PEN News</a>. সর্বস্বত্ব সংরক্ষিত।</p>
+            <p class="text-xs text-white/70">
                 crafted by <a href="https://prodo.top" target="_blank" rel="noopener" class="hover:text-white/60 transition font-semibold">ProDo</a>
             </p>
             <button onclick="window.scrollTo({top:0,behavior:'smooth'})" class="w-8 h-8 rounded-full bg-white/10 hover:bg-[#E02020] flex items-center justify-center transition-colors" title="উপরে যান">

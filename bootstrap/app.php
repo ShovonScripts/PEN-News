@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withSchedule(function (Schedule $schedule): void {
         $schedule->command('articles:publish-scheduled')->everyMinute();
+        // Friday evening (Bangladesh weekend) weekly digest; skipped if the last run is still going.
+        $schedule->command('newsletter:send-digest')->weeklyOn(5, '18:00')->withoutOverlapping();
     })
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([

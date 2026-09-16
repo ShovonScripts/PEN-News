@@ -16,8 +16,10 @@ class AuthController extends Controller
             if (Auth::user()->is_admin) {
                 return redirect()->route('admin.dashboard');
             }
+
             return redirect()->route('home');
         }
+
         return view('admin.login');
     }
 
@@ -29,13 +31,15 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            if (!Auth::user()->is_admin) {
+            if (! Auth::user()->is_admin) {
                 Auth::logout();
                 $request->session()->invalidate();
+
                 return back()->withErrors(['email' => 'এই একাউন্টে এডমিন অনুমতি নেই।']);
             }
 
             $request->session()->regenerate();
+
             return redirect()->intended(route('admin.dashboard'));
         }
 
@@ -49,6 +53,7 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect('/');
     }
 }

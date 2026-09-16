@@ -31,7 +31,7 @@ class ContactController extends Controller
 
     public function show(Contact $contact): View
     {
-        if (!$contact->read_at) {
+        if (! $contact->read_at) {
             $contact->update(['read_at' => now()]);
         }
 
@@ -56,6 +56,7 @@ class ContactController extends Controller
     public function destroy(Contact $contact): RedirectResponse
     {
         $contact->delete();
+
         return back()->with('success', 'বার্তা ডিলিট করা হয়েছে।');
     }
 }

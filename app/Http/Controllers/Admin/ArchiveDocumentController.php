@@ -14,12 +14,14 @@ class ArchiveDocumentController extends Controller
     public function index(): View
     {
         $documents = ArchiveDocument::latest()->paginate(20);
+
         return view('admin.archive.index', compact('documents'));
     }
 
     public function create(): View
     {
         $years = range(date('Y'), 2000);
+
         return view('admin.archive.create', compact('years'));
     }
 
@@ -29,15 +31,18 @@ class ArchiveDocumentController extends Controller
             'title_bn' => 'required|string|max:255',
             'title_en' => 'nullable|string|max:255',
             'description_bn' => 'nullable|string',
-            'file_path' => 'required|string|max:500',
+            'file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,webp|max:20480',
+            'file_path' => 'nullable|string|max:500',
             'file_type' => 'nullable|string|max:50',
             'file_size' => 'nullable|integer',
-            'year' => 'nullable|integer|min:2000|max:' . date('Y'),
+            'year' => 'nullable|integer|min:2000|max:'.date('Y'),
             'subcategory' => 'nullable|string|max:255',
         ]);
 
+        $validated = $this->resolveFile($request, $validated);
+
         $slug = Str::slug($validated['title_bn']);
-        $validated['slug'] = $slug ?: 'doc-' . Str::random(8);
+        $validated['slug'] = $slug ?: 'doc-'.Str::random(8);
         $validated['uploaded_by'] = auth()->id();
 
         ArchiveDocument::create($validated);
@@ -49,6 +54,7 @@ class ArchiveDocumentController extends Controller
     public function edit(ArchiveDocument $archiveDocument): View
     {
         $years = range(date('Y'), 2000);
+
         return view('admin.archive.edit', compact('archiveDocument', 'years'));
     }
 
@@ -58,12 +64,15 @@ class ArchiveDocumentController extends Controller
             'title_bn' => 'required|string|max:255',
             'title_en' => 'nullable|string|max:255',
             'description_bn' => 'nullable|string',
-            'file_path' => 'required|string|max:500',
+            'file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,webp|max:20480',
+            'file_path' => 'nullable|string|max:500',
             'file_type' => 'nullable|string|max:50',
             'file_size' => 'nullable|integer',
-            'year' => 'nullable|integer|min:2000|max:' . date('Y'),
+            'year' => 'nullable|integer|min:2000|max:'.date('Y'),
             'subcategory' => 'nullable|string|max:255',
         ]);
+
+        $validated = $this->resolveFile($request, $validated, $archiveDocument);
 
         $archiveDocument->update($validated);
 
@@ -71,9 +80,34 @@ class ArchiveDocumentController extends Controller
             ->with('success', 'নথি আপডেট করা হয়েছে।');
     }
 
+    /**
+     * Resolve the stored file: prefer a freshly uploaded file, otherwise keep
+     * the existing file_path. Ensures file_path is always set and normalized.
+     */
+    private function resolveFile(Request $request, array $validated, ?ArchiveDocument $document = null): array
+    {
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $validated['file_path'] = $file->store('documents', 'public');
+            $validated['file_type'] = $validated['file_type'] ?: $file->getClientOriginalExtension();
+            $validated['file_size'] = $validated['file_size'] ?: $file->getSize();
+        } elseif (empty($validated['file_path'])) {
+            $validated['file_path'] = $document->file_path ?? null;
+        }
+
+        if (empty($validated['file_path'])) {
+            throw \Illuminate\Http\Exceptions\HttpResponseException(
+                back()->withErrors(['file_path' => 'ফাইল আপলোড করুন অথবা ফাইল পাথ দিন।'])->withInput()
+            );
+        }
+
+        return $validated;
+    }
+
     public function destroy(ArchiveDocument $archiveDocument): RedirectResponse
     {
         $archiveDocument->delete();
+
         return redirect()->route('admin.archive.index')
             ->with('success', 'নথি ডিলিট করা হয়েছে।');
     }

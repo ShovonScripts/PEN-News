@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Hash;
 class CreateAdminUser extends Command
 {
     protected $signature = 'app:create-admin-user {--email=} {--password=} {--name=}';
+
     protected $description = 'Create an admin user with email and password';
 
     public function handle()
@@ -19,6 +20,7 @@ class CreateAdminUser extends Command
 
         if (User::where('email', $email)->exists()) {
             $this->error("User with email {$email} already exists.");
+
             return 1;
         }
 
@@ -32,6 +34,7 @@ class CreateAdminUser extends Command
         ]);
 
         $this->info("Admin user {$email} created successfully.");
+
         return 0;
     }
 }

@@ -92,11 +92,13 @@
             </tbody>
         </table>
     </div>
-    <div class="mt-4 flex items-center justify-between">
-        <div>{{ $articles->links() }}</div>
+    <div class="mt-4 flex items-center justify-end">
         <button type="submit" class="btn-primary">SEO আপডেট সংরক্ষণ</button>
     </div>
 </form>
+
+{{-- Pager lives OUTSIDE the editing form so page links don't submit unsaved changes --}}
+<div class="mt-4">{{ $articles->links() }}</div>
 @endsection
 
 @push('scripts')

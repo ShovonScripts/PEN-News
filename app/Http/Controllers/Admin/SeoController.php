@@ -7,9 +7,10 @@ use App\Models\Article;
 use App\Models\Category;
 use App\Models\Redirect;
 use App\Models\Setting;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -113,31 +114,31 @@ class SeoController extends Controller
             ]);
         }
 
-        return back()->with('success', count($request->articles) . ' টি আর্টিকেলের SEO আপডেট হয়েছে!');
+        return back()->with('success', count($request->articles).' টি আর্টিকেলের SEO আপডেট হয়েছে!');
     }
 
-    public function sitemap(): \Illuminate\Support\Facades\Response
+    public function sitemap(): Response
     {
         $articles = Article::where('status', 'published')->where('indexable', true)->latest('published_at')->get();
         $categories = Category::where('is_active', true)->get();
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>';
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">';
-        $xml .= '<url><loc>' . url('/') . '</loc><priority>1.0</priority><changefreq>hourly</changefreq></url>';
+        $xml .= '<url><loc>'.url('/').'</loc><priority>1.0</priority><changefreq>hourly</changefreq></url>';
 
         foreach ($categories as $cat) {
-            $xml .= '<url><loc>' . url('/category/' . $cat->slug) . '</loc><priority>0.8</priority><changefreq>daily</changefreq></url>';
+            $xml .= '<url><loc>'.url('/category/'.$cat->slug).'</loc><priority>0.8</priority><changefreq>daily</changefreq></url>';
         }
 
         foreach ($articles as $article) {
             $xml .= '<url>';
-            $xml .= '<loc>' . url('/news/' . $article->slug) . '</loc>';
-            $xml .= '<lastmod>' . ($article->updated_at->toIso8601String()) . '</lastmod>';
+            $xml .= '<loc>'.url('/news/'.$article->slug).'</loc>';
+            $xml .= '<lastmod>'.($article->updated_at->toIso8601String()).'</lastmod>';
             $xml .= '<priority>0.9</priority>';
             $xml .= '<changefreq>daily</changefreq>';
             $xml .= '<news:news>';
-            $xml .= '<news:publication_date>' . $article->published_at->toIso8601String() . '</news:publication_date>';
-            $xml .= '<news:title>' . strip_tags($article->title_bn) . '</news:title>';
+            $xml .= '<news:publication_date>'.$article->published_at->toIso8601String().'</news:publication_date>';
+            $xml .= '<news:title>'.strip_tags($article->title_bn).'</news:title>';
             $xml .= '</news:news>';
             $xml .= '</url>';
         }
@@ -149,7 +150,8 @@ class SeoController extends Controller
 
     public function robotsEditor(): View
     {
-        $robots = Setting::get('robots_txt', "User-agent: *\nAllow: /\n\nSitemap: " . url('/sitemap.xml'));
+        $robots = Setting::get('robots_txt', "User-agent: *\nAllow: /\n\nSitemap: ".url('/sitemap.xml'));
+
         return view('admin.seo.robots', compact('robots'));
     }
 
@@ -157,18 +159,21 @@ class SeoController extends Controller
     {
         $request->validate(['content' => 'required|string']);
         Setting::set('robots_txt', $request->content);
+
         return back()->with('success', 'robots.txt আপডেট হয়েছে!');
     }
 
-    public function showRobotsTxt(): \Illuminate\Support\Facades\Response
+    public function showRobotsTxt(): Response
     {
-        $robots = Setting::get('robots_txt', "User-agent: *\nAllow: /\n\nSitemap: " . url('/sitemap.xml'));
+        $robots = Setting::get('robots_txt', "User-agent: *\nAllow: /\n\nSitemap: ".url('/sitemap.xml'));
+
         return response($robots)->header('Content-Type', 'text/plain');
     }
 
     public function redirects(): View
     {
         $redirects = Redirect::latest('hits')->paginate(25);
+
         return view('admin.seo.redirects', compact('redirects'));
     }
 
@@ -180,7 +185,7 @@ class SeoController extends Controller
             'status_code' => 'required|in:301,302',
         ]);
 
-        $validated['old_url'] = '/' . ltrim($validated['old_url'], '/');
+        $validated['old_url'] = '/'.ltrim($validated['old_url'], '/');
         Redirect::create($validated);
 
         return redirect()->route('admin.seo.redirects')->with('success', 'রিডাইরেক্ট তৈরি করা হয়েছে!');
@@ -189,13 +194,13 @@ class SeoController extends Controller
     public function redirectUpdate(Request $request, Redirect $redirect): RedirectResponse
     {
         $validated = $request->validate([
-            'old_url' => 'required|string|max:500|unique:redirects,old_url,' . $redirect->id,
+            'old_url' => 'required|string|max:500|unique:redirects,old_url,'.$redirect->id,
             'new_url' => 'required|string|max:500',
             'status_code' => 'required|in:301,302',
             'is_active' => 'nullable|boolean',
         ]);
 
-        $validated['old_url'] = '/' . ltrim($validated['old_url'], '/');
+        $validated['old_url'] = '/'.ltrim($validated['old_url'], '/');
         $validated['is_active'] = $request->boolean('is_active');
         $redirect->update($validated);
 
@@ -205,10 +210,11 @@ class SeoController extends Controller
     public function redirectDestroy(Redirect $redirect): RedirectResponse
     {
         $redirect->delete();
+
         return redirect()->route('admin.seo.redirects')->with('success', 'রিডাইরেক্ট ডিলিট করা হয়েছে!');
     }
 
-    public function articleSeoAnalysis(Article $article): \Illuminate\Http\JsonResponse
+    public function articleSeoAnalysis(Article $article): JsonResponse
     {
         $checks = [];
 
@@ -231,28 +237,34 @@ class SeoController extends Controller
         $checks[] = [
             'label' => 'OG Image',
             'value' => $article->og_image ?? $article->featured_image ?? '—',
-            'status' => !empty($article->og_image ?? $article->featured_image) ? 'pass' : 'fail',
+            'status' => ! empty($article->og_image ?? $article->featured_image) ? 'pass' : 'fail',
             'message' => empty($article->og_image ?? $article->featured_image) ? 'OG ইমেজ সেট করা হয়নি' : 'সেট করা আছে',
         ];
 
         $checks[] = [
             'label' => 'Focus Keywords',
             'value' => $article->focus_keywords ?? '—',
-            'status' => !empty($article->focus_keywords) ? 'pass' : 'fail',
+            'status' => ! empty($article->focus_keywords) ? 'pass' : 'fail',
             'message' => empty($article->focus_keywords) ? 'ফোকাস কীওয়ার্ড সেট করা হয়নি' : 'সেট করা আছে',
         ];
 
         $kwInTitle = false;
         $kwInBody = false;
         $kwInSlug = false;
-        if (!empty($article->focus_keywords)) {
+        if (! empty($article->focus_keywords)) {
             $keywords = explode(',', $article->focus_keywords);
             foreach ($keywords as $kw) {
                 $kw = trim($kw);
-                if (!empty($kw)) {
-                    if (Str::contains($article->title_bn, $kw)) $kwInTitle = true;
-                    if (Str::contains(strip_tags($article->body_bn ?? ''), $kw)) $kwInBody = true;
-                    if (Str::contains($article->slug, Str::slug($kw))) $kwInSlug = true;
+                if (! empty($kw)) {
+                    if (Str::contains($article->title_bn, $kw)) {
+                        $kwInTitle = true;
+                    }
+                    if (Str::contains(strip_tags($article->body_bn ?? ''), $kw)) {
+                        $kwInBody = true;
+                    }
+                    if (Str::contains($article->slug, Str::slug($kw))) {
+                        $kwInSlug = true;
+                    }
                 }
             }
         }
@@ -278,7 +290,7 @@ class SeoController extends Controller
             'message' => $article->indexable ? 'সার্চ ইঞ্জিন ইন্ডেক্স করতে পারবে' : 'ইন্ডেক্স বন্ধ আছে',
         ];
 
-        $passCount = count(array_filter($checks, fn($c) => $c['status'] === 'pass'));
+        $passCount = count(array_filter($checks, fn ($c) => $c['status'] === 'pass'));
         $score = count($checks) > 0 ? round(($passCount / count($checks)) * 100) : 0;
 
         return response()->json(['checks' => $checks, 'score' => $score]);

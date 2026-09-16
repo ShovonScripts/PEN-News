@@ -4,24 +4,15 @@
    SELF-HOSTED FONT DECLARATIONS
    ============================================ */
 
-/* Shurjo — Primary Bengali Font (Regular 400) */
+/* Kalpurush — Primary Bengali Font (single weight; serves 100–900) */
 @font-face {
-    font-family: 'Shurjo';
+    font-family: 'Kalpurush';
     font-style: normal;
-    font-weight: 400;
+    font-weight: 100 900;
     font-display: swap;
-    src: url('/fonts/ShurjoWeb_400.woff2') format('woff2'),
-         url('/fonts/ShurjoWeb_400.woff') format('woff');
-}
-
-/* Shurjo — Primary Bengali Font (Bold 700) */
-@font-face {
-    font-family: 'Shurjo';
-    font-style: normal;
-    font-weight: 700;
-    font-display: swap;
-    src: url('/fonts/ShurjoWeb_700.woff2') format('woff2'),
-         url('/fonts/ShurjoWeb_700.woff') format('woff');
+    src: url('/fonts/kalpurush-webfont.woff2') format('woff2'),
+         url('/fonts/kalpurush-webfont.woff') format('woff'),
+         url('/fonts/kalpurush-webfont.ttf') format('truetype');
 }
 
 /* Roboto — Secondary English Font (Regular 400) */
@@ -46,7 +37,7 @@
    CSS CUSTOM PROPERTIES — TYPOGRAPHY
    ============================================ */
 :root {
-    --font-bengali: 'Shurjo', 'Siyam Rupali', 'SolaimanLipi', 'Roboto', 'Arial', sans-serif;
+    --font-bengali: 'Kalpurush', 'Shurjo', 'Siyam Rupali', 'SolaimanLipi', 'Roboto', 'Arial', sans-serif;
     --font-english: 'Roboto', 'Arial', 'Helvetica', sans-serif;
     --font-regular: 400;
     --font-bold: 700;
@@ -60,8 +51,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --font-sans: 'Shurjo', 'Siyam Rupali', 'SolaimanLipi', 'Roboto', ui-sans-serif, system-ui, sans-serif;
-    --font-serif: 'Shurjo', 'Siyam Rupali', 'Roboto', Georgia, serif;
+    --font-sans: 'Kalpurush', 'Shurjo', 'Siyam Rupali', 'SolaimanLipi', 'Roboto', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Kalpurush', 'Shurjo', 'Siyam Rupali', 'Roboto', Georgia, serif;
     --color-pen-black: #0d0d0d;
     --color-pen-red: #E02020;
     --color-pen-white: #ffffff;
@@ -476,6 +467,13 @@ h1, h2, h3, h4, h5, h6, p, li, a, button, input, textarea, select {
 .dark input:where(:not([type="checkbox"]):not([type="radio"])),
 .dark select,
 .dark textarea { background-color: #2a2a2a !important; color: #e0e0e0 !important; border-color: #444444 !important; }
+.dark .text-red-700 { color: #ff6b6b !important; }
+.dark .hover\:text-red-700:hover { color: #ff6b6b !important; }
+.dark .hover\:bg-red-50:hover { background-color: rgba(224, 32, 32, 0.12) !important; }
+
+/* Ad slot min-heights — reserve space so late-loading banner images don't shift content */
+.ad-slot-leaderboard { min-height: 90px; }
+.ad-slot-medium-rectangle { min-height: 250px; }
 
 /* NYT-style section rule */
 .section-rule {
@@ -1098,6 +1096,7 @@ body:not(.focus-mode) .no-focus {
     width: 32px;
     height: 32px;
     background: rgba(0,0,0,0.5);
+    -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
     border-radius: 50%;
     display: flex;
@@ -1109,10 +1108,21 @@ body:not(.focus-mode) .no-focus {
     transition: all 0.2s ease;
     z-index: 20;
 }
-.group:hover .btn-save {
+/* Always visible on touch devices — no hover there */
+@media (hover: none) {
+    .btn-save { opacity: 0.7; transform: none; }
+}
+/* Reveal on card or button hover, and on keyboard focus */
+.btn-save:hover,
+.btn-save:focus-visible,
+.btn-save.is-saved,
+.group:hover ~ .btn-save,
+a:hover + .btn-save,
+div:hover > .btn-save {
     opacity: 1;
     transform: translateY(0);
 }
+.btn-save.is-saved { background: rgba(224, 32, 32, 0.85); }
 .btn-save:hover {
     background: #E02020;
     transform: scale(1.1) !important;
@@ -1169,4 +1179,13 @@ body:not(.focus-mode) .no-focus {
 :focus-visible {
     outline: 2px solid #E02020;
     outline-offset: 2px;
+}
+
+/* Reduced motion — disable/degrade all animations and smooth scrolling */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
 }

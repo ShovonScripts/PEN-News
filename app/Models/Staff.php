@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Facades\Storage;
 
 class Staff extends Model
 {
@@ -23,5 +24,20 @@ class Staff extends Model
     public function articles(): BelongsToMany
     {
         return $this->belongsToMany(Article::class, 'article_staff');
+    }
+
+    public function getPhotoUrlAttribute(): ?string
+    {
+        if (! $this->photo) {
+            return null;
+        }
+        if (preg_match('#^(https?://|data:|//)#i', $this->photo)) {
+            return $this->photo;
+        }
+        if (str_starts_with($this->photo, 'storage/')) {
+            return asset($this->photo);
+        }
+
+        return Storage::disk('public')->url($this->photo);
     }
 }

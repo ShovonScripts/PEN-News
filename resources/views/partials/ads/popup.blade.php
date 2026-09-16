@@ -6,15 +6,15 @@ $popup = \App\Models\Advertisement::where('position', 'popup')
     ->orderBy('order')->first();
 @endphp
 @if($popup)
-<div id="popupAd" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
+<div id="popupAd" role="dialog" aria-modal="true" aria-label="পপ-আপ বিজ্ঞাপন" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
     <div class="relative w-full max-w-md mx-4 animate-[popupIn_0.3s_ease-out]">
         <div class="relative overflow-hidden shadow-2xl bg-white dark:bg-[#1e1e1e] border border-[#e0e0e0] dark:border-[#333]">
-            <button type="button" onclick="closePopup()" class="absolute top-3 right-3 z-10 w-7 h-7 flex items-center justify-center rounded-full bg-black/20 dark:bg-white/20 text-white dark:text-[#e0e0e0] hover:bg-[#E02020] hover:text-white transition-all duration-200" aria-label="Close">
+            <button type="button" id="popupAdClose" class="absolute top-3 right-3 z-10 w-11 h-11 flex items-center justify-center rounded-full bg-black/20 dark:bg-white/20 text-white dark:text-[#e0e0e0] hover:bg-[#E02020] hover:text-white transition-all duration-200" aria-label="বিজ্ঞাপন বন্ধ করুন">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
             @if($popup->type === 'banner')
                 <a href="{{ route('admin.ads.click', $popup) }}?url={{ urlencode($popup->link_url) }}" target="_blank" rel="noopener" class="block hover:opacity-90 transition-opacity duration-200">
-                    <img src="{{ $popup->image_url }}" alt="{{ $popup->title }}" class="mx-auto w-full" style="max-width:100%;height:auto;">
+                    <img src="{{ $popup->display_image_url }}" alt="{{ $popup->title }}" class="mx-auto w-full" style="max-width:100%;height:auto;">
                 </a>
             @else
                 {!! $popup->code !!}
@@ -31,13 +31,29 @@ $popup = \App\Models\Advertisement::where('position', 'popup')
 </style>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    var el = document.getElementById('popupAd');
+    if (!el) return;
     if (!localStorage.getItem('popupAdClosed')) {
-        const el = document.getElementById('popupAd');
-        if (el) setTimeout(function() { el.classList.remove('hidden'); }, 1000);
+        setTimeout(function() {
+            el.classList.remove('hidden');
+            var closeBtn = document.getElementById('popupAdClose');
+            if (closeBtn) closeBtn.focus();
+        }, 1000);
     }
+    // Backdrop click closes
+    el.addEventListener('click', function(e) {
+        if (e.target === el) closePopup();
+    });
+    // Escape closes
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !el.classList.contains('hidden')) closePopup();
+    });
 });
 function closePopup() {
-    document.getElementById('popupAd')?.classList.add('hidden');
+    var el = document.getElementById('popupAd');
+    if (el) el.classList.add('hidden');
+    var main = document.getElementById('main');
+    if (main) main.focus();
     localStorage.setItem('popupAdClosed', 'true');
 }
 </script>

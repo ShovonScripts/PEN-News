@@ -12,7 +12,7 @@ enum ArticleStatus: string
 
     public function label(): string
     {
-        return match($this) {
+        return match ($this) {
             self::DRAFT => 'খসড়া',
             self::SUBMITTED => 'পর্যালোচনায়',
             self::PUBLISHED => 'প্রকাশিত',

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class Article extends Model
 {
@@ -81,23 +82,44 @@ class Article extends Model
             ->withTimestamps();
     }
 
+    public function getFeaturedImageUrlAttribute(): ?string
+    {
+        if (! $this->featured_image) {
+            return null;
+        }
+        if (preg_match('#^(https?://|data:|//)#i', $this->featured_image)) {
+            return $this->featured_image;
+        }
+        if (str_starts_with($this->featured_image, 'storage/')) {
+            return asset($this->featured_image);
+        }
+
+        return Storage::disk('public')->url($this->featured_image);
+    }
+
     public function getYouTubeEmbedAttribute(): ?string
     {
-        if (!$this->video_url) return null;
+        if (! $this->video_url) {
+            return null;
+        }
         $id = null;
         if (preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $this->video_url, $m)) {
             $id = $m[1];
         }
+
         return $id ? "https://www.youtube.com/embed/{$id}" : null;
     }
 
     public function getYouTubeThumbnailAttribute(): ?string
     {
-        if (!$this->video_url) return null;
+        if (! $this->video_url) {
+            return null;
+        }
         $id = null;
         if (preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $this->video_url, $m)) {
             $id = $m[1];
         }
+
         return $id ? "https://img.youtube.com/vi/{$id}/hqdefault.jpg" : null;
     }
 

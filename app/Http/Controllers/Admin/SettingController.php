@@ -9,7 +9,6 @@ use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class SettingController extends Controller
@@ -25,6 +24,7 @@ class SettingController extends Controller
     public function clearCache(): RedirectResponse
     {
         Artisan::call('optimize:clear');
+
         return back()->with('success', 'সমস্ত ক্যাশ সাফ করা হয়েছে! (config, route, view, cache, compiled)');
     }
 
@@ -34,6 +34,7 @@ class SettingController extends Controller
         if (class_exists(ActivityLog::class)) {
             ActivityLog::truncate();
         }
+
         return back()->with('success', 'পেজ ভিউ ও অ্যাক্টিভিটি লগ ডাটা সাফ করা হয়েছে!');
     }
 
@@ -79,7 +80,7 @@ class SettingController extends Controller
                 $file = $request->file($key);
                 $path = $file->store('settings', 'public');
                 Setting::set($key, $path);
-            } elseif (!in_array($key, ['site_logo', 'site_favicon', 'site_loader'])) {
+            } elseif (! in_array($key, ['site_logo', 'site_favicon', 'site_loader'])) {
                 Setting::set($key, $value ?? '');
             }
         }

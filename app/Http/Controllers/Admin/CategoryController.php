@@ -13,7 +13,7 @@ class CategoryController extends Controller
 {
     public function index(): View
     {
-        $categories = Category::with(['children' => fn($q) => $q->orderBy('order')])
+        $categories = Category::with(['children' => fn ($q) => $q->orderBy('order')])
             ->parents()
             ->orderBy('order')
             ->get();
@@ -24,6 +24,7 @@ class CategoryController extends Controller
     public function create(): View
     {
         $parents = Category::parents()->orderBy('order')->get();
+
         return view('admin.categories.create', compact('parents'));
     }
 
@@ -51,6 +52,7 @@ class CategoryController extends Controller
     public function edit(Category $category): View
     {
         $parents = Category::parents()->where('id', '!=', $category->id)->orderBy('order')->get();
+
         return view('admin.categories.edit', compact('category', 'parents'));
     }
 
@@ -59,9 +61,9 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name_bn' => 'required|string|max:255',
             'name_en' => 'required|string|max:255',
-            'slug' => 'nullable|string|max:255|unique:categories,slug,' . $category->id,
+            'slug' => 'nullable|string|max:255|unique:categories,slug,'.$category->id,
             'description' => 'nullable|string',
-            'parent_id' => 'nullable|exists:categories,id|not_in:' . $category->id,
+            'parent_id' => 'nullable|exists:categories,id|not_in:'.$category->id,
             'order' => 'nullable|integer|min:0',
             'is_active' => 'nullable|boolean',
         ]);
@@ -82,6 +84,7 @@ class CategoryController extends Controller
             return back()->withErrors(['error' => 'এই বিভাগের উপ-বিভাগ আছে, প্রথমে সরান।']);
         }
         $category->delete();
+
         return redirect()->route('admin.categories.index')
             ->with('success', 'বিভাগ ডিলিট করা হয়েছে।');
     }

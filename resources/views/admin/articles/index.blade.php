@@ -20,10 +20,30 @@
         <a href="{{ route('admin.articles.index', ['status' => 'archived']) }}" class="px-3 py-1.5 border border-[#e0e0e0] dark:border-[#444] @if(request('status') === 'archived') bg-[#0d0d0d] text-white dark:bg-white dark:text-black @else text-[#666] hover:bg-[#f5f5f5] dark:hover:bg-[#2a2a2a] @endif transition">আর্কাইভ</a>
     </div>
 
-    <div class="admin-card overflow-hidden">
+    {{-- Bulk Actions --}}
+    <div class="mb-3 hidden" id="bulkBar">
+        <form method="POST" action="{{ route('admin.articles.bulk') }}" id="bulkForm" class="flex items-center gap-2 admin-card px-4 py-2.5 text-sm flex-wrap">
+            @csrf
+            <span class="text-[#666]"><span id="bulkCount">0</span> টি নির্বাচিত</span>
+            <span class="text-[#ccc]">|</span>
+            <select name="action" class="admin-select px-2 py-1 text-xs">
+                <option value="publish">প্রকাশিত</option>
+                <option value="draft">খসড়া</option>
+                <option value="archive">আর্কাইভ</option>
+                <option value="delete">মুছে ফেলুন</option>
+            </select>
+            <div id="bulkIds"></div>
+            <button type="submit" class="btn-primary text-xs">প্রয়োগ করুন</button>
+        </form>
+    </div>
+
+    <div class="admin-card overflow-x-auto">
         <table class="w-full text-sm">
             <thead class="admin-table-header">
                 <tr>
+                    <th class="w-10 p-3">
+                        <input type="checkbox" id="selectAll" class="accent-[#E02020]">
+                    </th>
                     <th class="text-left p-3 font-semibold text-[#666] text-xs uppercase tracking-wider">শিরোনাম</th>
                     <th class="text-left p-3 font-semibold text-[#666] text-xs uppercase tracking-wider">বিভাগ</th>
                     <th class="text-left p-3 font-semibold text-[#666] text-xs uppercase tracking-wider">লেখক</th>
@@ -33,8 +53,11 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#e0e0e0] dark:divide-[#333]">
-                @foreach($articles as $article)
+                @forelse($articles as $article)
                 <tr class="admin-hover-row">
+                    <td class="p-3">
+                        <input type="checkbox" name="ids[]" value="{{ $article->id }}" class="row-select accent-[#E02020]">
+                    </td>
                     <td class="p-3 font-medium">{{ Str::limit($article->title_bn, 50) }}</td>
                     <td class="p-3 text-[#666] text-xs">{{ $article->category?->name_bn }}</td>
                     <td class="p-3 text-[#666] text-xs">{{ $article->staffs->map(fn($s) => $s->name_bn)->join(', ') ?: $article->author?->name }}</td>
@@ -43,7 +66,7 @@
                             {{ $article->status === 'published' ? 'প্রকাশিত' : ($article->status === 'submitted' ? 'পর্যালোচনায়' : ($article->status === 'scheduled' ? 'নির্ধারিত' : 'খসড়া')) }}
                         </span>
                     </td>
-                    <td class="p-3 text-[#666] text-xs">{{ $article->published_at?->format('d/m/Y H:i') ?? $article->created_at->format('d/m/Y') }}</td>
+                    <td class="p-3 text-[#666] text-xs">{{ $article->published_at ? bn_date_time($article->published_at) : bn_date_short($article->created_at) }}</td>
                     <td class="p-3 text-right">
                         <a href="{{ route('admin.articles.edit', $article) }}" class="text-[#666] hover:text-[#0d0d0d] text-xs mr-3">এডিট</a>
                         <form method="POST" action="{{ route('admin.articles.destroy', $article) }}" class="inline" onsubmit="return confirm('নিশ্চিত?')">
@@ -52,9 +75,61 @@
                         </form>
                     </td>
                 </tr>
-                @endforeach
+                @empty
+                <tr><td colspan="7" class="p-6 text-center text-sm text-[#999]">No articles found.</td></tr>
+                @endforelse
             </tbody>
         </table>
     </div>
-    <div class="mt-4">{{ $articles->links() }}</div>
+    <div class="mt-4">{{ $articles->withQueryString()->links() }}</div>
 @endsection
+
+@push('scripts')
+<script>
+(function () {
+    const selectAll = document.getElementById('selectAll');
+    const rows = document.querySelectorAll('.row-select');
+    const bar = document.getElementById('bulkBar');
+    const count = document.getElementById('bulkCount');
+    const form = document.getElementById('bulkForm');
+    const idsContainer = document.getElementById('bulkIds');
+
+    function updateBulkBar() {
+        const checked = document.querySelectorAll('.row-select:checked');
+        count.textContent = checked.length;
+        bar.classList.toggle('hidden', checked.length === 0);
+        if (selectAll) selectAll.checked = checked.length === rows.length && rows.length > 0;
+    }
+
+    if (selectAll) {
+        selectAll.addEventListener('change', function () {
+            rows.forEach(cb => cb.checked = this.checked);
+            updateBulkBar();
+        });
+    }
+    rows.forEach(cb => cb.addEventListener('change', updateBulkBar));
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            const checked = document.querySelectorAll('.row-select:checked');
+            if (checked.length === 0) {
+                e.preventDefault();
+                return;
+            }
+            if (form.querySelector('[name="action"]').value === 'delete' && !confirm(checked.length + ' টি আর্টিকেল ডিলিট করবেন?')) {
+                e.preventDefault();
+                return;
+            }
+            idsContainer.innerHTML = '';
+            checked.forEach(cb => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'ids[]';
+                input.value = cb.value;
+                idsContainer.appendChild(input);
+            });
+        });
+    }
+})();
+</script>
+@endpush

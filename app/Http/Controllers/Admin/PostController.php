@@ -18,9 +18,9 @@ class PostController extends Controller
     {
         $query = Article::with(['author', 'category', 'staff', 'staffs']);
 
-        $query->when($request->filled('status'), fn($q) => $q->where('status', $request->status))
-            ->when($request->filled('category_id'), fn($q) => $q->where('category_id', $request->category_id))
-            ->when($request->filled('author_id'), fn($q) => $q->where('author_id', $request->author_id))
+        $query->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
+            ->when($request->filled('category_id'), fn ($q) => $q->where('category_id', $request->category_id))
+            ->when($request->filled('author_id'), fn ($q) => $q->where('author_id', $request->author_id))
             ->when($request->filled('search'), function ($q) use ($request) {
                 $s = $request->search;
                 $q->where(function ($q) use ($s) {
@@ -29,8 +29,8 @@ class PostController extends Controller
                         ->orWhere('excerpt_bn', 'like', "%{$s}%");
                 });
             })
-            ->when($request->filled('date_from'), fn($q) => $q->whereDate('created_at', '>=', $request->date_from))
-            ->when($request->filled('date_to'), fn($q) => $q->whereDate('created_at', '<=', $request->date_to));
+            ->when($request->filled('date_from'), fn ($q) => $q->whereDate('created_at', '>=', $request->date_from))
+            ->when($request->filled('date_to'), fn ($q) => $q->whereDate('created_at', '<=', $request->date_to));
 
         $sortField = $request->sort ?? 'created_at';
         $sortDir = $request->dir === 'asc' ? 'asc' : 'desc';
@@ -128,7 +128,7 @@ class PostController extends Controller
         $request->validate(['flag' => 'required|in:is_breaking,is_featured,is_slider,is_editor_pick']);
 
         $field = $request->flag;
-        $article->update([$field => !$article->$field]);
+        $article->update([$field => ! $article->$field]);
 
         if ($field === 'is_slider' && $article->is_slider) {
             $maxOrder = Article::where('is_slider', true)->max('slider_order') ?? 0;
@@ -151,13 +151,14 @@ class PostController extends Controller
         $request->validate(['status' => 'required|in:draft,published,submitted,archived']);
 
         $data = ['status' => $request->status];
-        if ($request->status === 'published' && !$article->published_at) {
+        if ($request->status === 'published' && ! $article->published_at) {
             $data['published_at'] = now();
         }
 
         $article->update($data);
 
         $labels = ['published' => 'প্রকাশিত', 'draft' => 'খসড়া', 'submitted' => 'পর্যালোচনায়', 'archived' => 'আর্কাইভ'];
+
         return back()->with('success', "স্ট্যাটাস '{$labels[$request->status]}' এ পরিবর্তন করা হয়েছে!");
     }
 

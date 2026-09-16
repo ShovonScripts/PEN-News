@@ -208,7 +208,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($articles as $i => $data) {
-            $slug = Str::slug($data['title_bn']) . '-' . ($i + 1);
+            $slug = Str::slug($data['title_bn']).'-'.($i + 1);
             if (Article::where('slug', $slug)->exists()) {
                 continue;
             }
@@ -236,6 +236,6 @@ class DatabaseSeeder extends Seeder
             $this->command->info("  Created article: {$data['title_bn']}");
         }
 
-        $this->command->info(count($articles) . ' sample articles seeded successfully.');
+        $this->command->info(count($articles).' sample articles seeded successfully.');
     }
 }

@@ -11,7 +11,7 @@ class PageController extends Controller
     {
         $content = Setting::get('page_privacy');
 
-        if (!$content) {
+        if (! $content) {
             $content = $this->defaultPrivacy();
         }
 
@@ -22,7 +22,7 @@ class PageController extends Controller
     {
         $content = Setting::get('page_terms');
 
-        if (!$content) {
+        if (! $content) {
             $content = $this->defaultTerms();
         }
 

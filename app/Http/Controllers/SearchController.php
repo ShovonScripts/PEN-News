@@ -21,9 +21,12 @@ class SearchController extends Controller
             $search = $request->q;
             $query->where(function ($q) use ($search) {
                 $q->where('title_bn', 'like', "%{$search}%")
-                  ->orWhere('title_en', 'like', "%{$search}%")
-                  ->orWhere('body_bn', 'like', "%{$search}%")
-                  ->orWhere('excerpt_bn', 'like', "%{$search}%");
+                    ->orWhere('title_en', 'like', "%{$search}%")
+                    ->orWhere('body_bn', 'like', "%{$search}%")
+                    ->orWhere('excerpt_bn', 'like', "%{$search}%")
+                    ->orWhereHas('tags', function ($t) use ($search) {
+                        $t->where('tag', 'like', "%{$search}%");
+                    });
             });
         }
 

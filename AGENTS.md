@@ -27,7 +27,7 @@
 - **Staff CRUD**: BN/EN name/designation, type, bio, photo, email, phone, order, active
 - **Staff article workflow**: `is_editor` column, StaffArticleController, draft/submit/review/publish cycle
 - **Article SEO fields**: `focus_keywords`, `canonical_url`, `indexable`, `og_image`
-- **Media Library**: complete system with upload, folder filters, edit alt/credit, delete. **Critical bug fixed**: files now stored to `public` disk (`storage/app/public/…`) instead of `local` private disk. JSON endpoint for AJAX media library.
+- **Media Library** (built 2026-09-16): `media` table, `Media` model, `Admin\MediaController` (index/store/update/destroy/json/upload-from-editor), `admin/media/index.blade.php` grid with folder filter + search + edit modal, and `<x-head.media-picker/>` modal wired into the WYSIWYG image button and the featured-image field. All uploads go to the `public` disk (`storage/app/public/…`)
 - **Custom WYSIWYG Editor**: replaced TinyMCE — built from scratch with `contentEditable` + `document.execCommand()`. Zero external dependencies, ~12 KB JS.
 - **Settings**: tabbed (General, Social, Footer, Email, SEO) with file upload, SMTP, maintenance mode
 - **Advertisements**: full CRUD with 6 positions, banner vs code, dimensions, schedule, order, impressions/clicks
@@ -111,8 +111,12 @@
 - Sitemap auto-generates at `/sitemap.xml`; robots.txt editable from admin, served at `/robots.txt`
 - RedirectMiddleware registered globally in `bootstrap/app.php`
 - Editor auto-initialized on any `<textarea data-editor>` via `custom-editor.js` in `resources/js/app.js`
-- Media library modal functions (`openMediaLibraryForEditor`, etc.) defined in `<x-head.editor-config/>` component
-- Editor image button calls `window.mediaEditorCallback(url)` — shared for editor insertion and featured image URL field
+- **App is served from a subdirectory**: `APP_URL=http://localhost/ProDo/penews/public` in `.env` — do NOT reset to bare `http://localhost` or all `Storage::url()` output 404s
+- **`FILESYSTEM_DISK=public`** in `.env` — default disk is the public one so `Storage::url()` (no explicit disk) resolves correctly. All uploads pass `'public'` explicitly
+- **Media Library** (rebuilt): `Media` model + `Admin\MediaController` + `admin/media/index.blade.php` + `media` table (migration `2026_09_16_160000_create_media_table`). Upload to `media/library`, folder filter, search, edit (name/alt/credit/folder), delete (removes file from disk via model `deleting` hook), JSON picker endpoint `admin.media.json` (images only)
+- Media picker modal `<x-head.media-picker/>` included in `layouts/admin.blade.php` — exposes `window.openMediaLibrary`, `window.openMediaLibraryForField(id)`, `window.openMediaLibraryForEditor(insertFn)`. Used by editor image button (was `prompt()`) and featured-image field
+- Editor image button now opens media picker (falls back to `prompt()` if `openMediaLibraryForEditor` absent); featured-image upload button POSTs to `admin.media.upload-from-editor` and stores the relative `path` (absolute URLs also handled by accessors)
+- Model URL accessors normalize stored values (absolute URL / `storage/`-prefixed / relative path): `Article::featured_image_url`, `User::avatar_url`, `Advertisement::display_image_url`, `Staff::photo_url`, `ArchiveDocument::file_url`
 - Frontend category nav and footer categories both use `View::composer` in `AppServiceProvider` — passes `$navCategories` and `$footerCategories`
 - Homepage uses `HomeController::index` route — not a Closure route anymore
 - Breaking news ticker uses CSS `@keyframes ticker` animation with `ticker-track` class — pauses on hover

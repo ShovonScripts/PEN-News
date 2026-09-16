@@ -18,4 +18,19 @@ class Advertisement extends Model
             'clicks' => 'integer',
         ];
     }
+
+    public function getDisplayImageUrlAttribute(): ?string
+    {
+        if (! $this->image_url) {
+            return null;
+        }
+        if (preg_match('#^(https?://|data:|//)#i', $this->image_url)) {
+            return $this->image_url;
+        }
+        if (str_starts_with($this->image_url, 'storage/')) {
+            return asset($this->image_url);
+        }
+
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($this->image_url);
+    }
 }

@@ -18,6 +18,7 @@ class VideoDemoSeeder extends Seeder
 
         if ($categories->isEmpty() || $staff->isEmpty()) {
             $this->command->warn('Categories or Staff empty — skipping VideoDemoSeeder.');
+
             return;
         }
 
@@ -61,9 +62,10 @@ class VideoDemoSeeder extends Seeder
         $index = Article::max('id') ?? 0;
 
         foreach ($articles as $i => $data) {
-            $slug = Str::slug($data['title_bn']) . '-video-' . ($index + $i + 1);
+            $slug = Str::slug($data['title_bn']).'-video-'.($index + $i + 1);
             if (Article::where('slug', $slug)->exists()) {
                 $this->command->warn("  Skipped (slug exists): {$data['title_bn']}");
+
                 continue;
             }
 
@@ -96,6 +98,6 @@ class VideoDemoSeeder extends Seeder
             $this->command->info("  Created video article: {$data['title_bn']} ({$data['video_url']})");
         }
 
-        $this->command->info(count($articles) . ' video demo articles seeded successfully.');
+        $this->command->info(count($articles).' video demo articles seeded successfully.');
     }
 }

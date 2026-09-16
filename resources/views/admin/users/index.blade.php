@@ -5,24 +5,27 @@
         <h1 class="font-serif text-2xl font-bold">ব্যবহারকারী ব্যবস্থাপনা</h1>
         <p class="text-xs text-[#999] mt-0.5">মোট {{ $totalUsers }} জন ব্যবহারকারী</p>
     </div>
-    <a href="{{ route('admin.users.create') }}" class="bg-[#0d0d0d] dark:bg-[#333] text-white px-5 py-2 text-sm font-medium hover:bg-black dark:hover:bg-[#444] transition">+ নতুন ব্যবহারকারী</a>
+    <a href="{{ route('admin.users.create') }}" class="btn-primary flex items-center gap-1.5">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        নতুন ব্যবহারকারী
+    </a>
 </div>
 
 {{-- Stats --}}
 <div class="grid grid-cols-4 gap-4 mb-6">
-    <div class="bg-white border border-[#e0e0e0] p-4">
+    <div class="admin-card p-4">
         <p class="text-2xl font-bold font-serif">{{ $totalUsers }}</p>
         <p class="text-xs text-[#999]">মোট</p>
     </div>
-    <div class="bg-white border border-[#e0e0e0] p-4">
+    <div class="admin-card p-4">
         <p class="text-2xl font-bold font-serif text-[#E02020]">{{ $adminCount }}</p>
         <p class="text-xs text-[#999]">অ্যাডমিন</p>
     </div>
-    <div class="bg-white border border-[#e0e0e0] p-4">
+    <div class="admin-card p-4">
         <p class="text-2xl font-bold font-serif text-blue-600">{{ $editorCount }}</p>
         <p class="text-xs text-[#999]">এডিটর</p>
     </div>
-    <div class="bg-white border border-[#e0e0e0] p-4">
+    <div class="admin-card p-4">
         <p class="text-2xl font-bold font-serif text-green-600">{{ $activeCount }}</p>
         <p class="text-xs text-[#999]">সক্রিয়</p>
     </div>
@@ -30,26 +33,26 @@
 
 {{-- Filters --}}
 <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-wrap items-center gap-2 mb-5">
-    <input type="text" name="search" placeholder="নাম/ইমেইল/ফোন..." value="{{ request('search') }}" class="border border-[#e0e0e0] px-3 py-2 text-sm min-w-[180px]">
-    <select name="role" class="border border-[#e0e0e0] px-3 py-2 text-sm bg-white">
+    <input type="text" name="search" placeholder="নাম/ইমেইল/ফোন..." value="{{ request('search') }}" class="admin-input px-3 py-2 text-sm min-w-[180px]">
+    <select name="role" class="admin-select px-3 py-2 text-sm">
         <option value="">সব রোল</option>
         <option value="admin" @selected(request('role') === 'admin')>অ্যাডমিন</option>
         <option value="editor" @selected(request('role') === 'editor')>এডিটর</option>
         <option value="user" @selected(request('role') === 'user')>ব্যবহারকারী</option>
     </select>
-    <select name="status" class="border border-[#e0e0e0] px-3 py-2 text-sm bg-white">
+    <select name="status" class="admin-select px-3 py-2 text-sm">
         <option value="">সব স্ট্যাটাস</option>
         <option value="active" @selected(request('status') === 'active')>সক্রিয়</option>
         <option value="inactive" @selected(request('status') === 'inactive')>নিষ্ক্রিয়</option>
     </select>
-    <button type="submit" class="bg-[#0d0d0d] dark:bg-[#333] text-white px-4 py-2 text-sm">ফিল্টার</button>
+    <button type="submit" class="btn-primary text-sm">ফিল্টার</button>
     <a href="{{ route('admin.users.index') }}" class="text-xs text-[#999] hover:text-[#E02020]">রিসেট</a>
 </form>
 
 {{-- Table --}}
-<div class="bg-white border border-[#e0e0e0] overflow-x-auto">
+<div class="admin-card overflow-x-auto">
     <table class="w-full text-sm">
-        <thead class="bg-[#f5f5f5] border-b border-[#e0e0e0]">
+        <thead class="admin-table-header">
             <tr>
                 <th class="text-left p-3 font-semibold text-[#666] text-xs uppercase tracking-wider">ব্যবহারকারী</th>
                 <th class="text-left p-3 font-semibold text-[#666] text-xs uppercase tracking-wider hidden md:table-cell">ইমেইল</th>
@@ -61,9 +64,9 @@
                 <th class="text-right p-3 font-semibold text-[#666] text-xs uppercase tracking-wider">অ্যাকশন</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-[#e0e0e0]">
+        <tbody class="divide-y divide-[#e0e0e0] dark:divide-[#333]">
             @forelse($users as $user)
-            <tr class="hover:bg-[#fafafa] {{ !$user->is_active ? 'opacity-60' : '' }}">
+            <tr class="admin-hover-row {{ !$user->is_active ? 'opacity-60' : '' }}">
                 <td class="p-3">
                     <div class="flex items-center gap-3">
                         <div class="w-8 h-8 rounded-full bg-[#0d0d0d] dark:bg-[#333] text-white flex items-center justify-center text-xs font-bold shrink-0">
@@ -80,11 +83,11 @@
                 <td class="p-3 text-xs text-[#666] hidden lg:table-cell">{{ $user->district?->name_bn ?? '—' }}</td>
                 <td class="p-3 text-center">
                     @if($user->is_admin)
-                        <span class="text-[10px] font-semibold bg-[#E02020]/10 text-[#E02020] px-2 py-0.5">অ্যাডমিন</span>
+                        <span class="badge-flag badge-admin">অ্যাডমিন</span>
                     @elseif($user->is_editor)
-                        <span class="text-[10px] font-semibold bg-blue-100 text-blue-700 px-2 py-0.5">এডিটর</span>
+                        <span class="badge-flag badge-editor">এডিটর</span>
                     @else
-                        <span class="text-[10px] font-semibold bg-gray-100 text-[#666] px-2 py-0.5">ব্যবহারকারী</span>
+                        <span class="badge-flag badge-user">ব্যবহারকারী</span>
                     @endif
                 </td>
                 <td class="p-3 text-center">
@@ -94,7 +97,7 @@
                         <span class="text-[10px] text-red-500 font-semibold">নিষ্ক্রিয়</span>
                     @endif
                 </td>
-                <td class="p-3 text-xs text-[#999] text-center">{{ $user->created_at->format('d/m/Y') }}</td>
+                <td class="p-3 text-xs text-[#999] text-center">{{ bn_date_short($user->created_at) }}</td>
                 <td class="p-3 text-right">
                     <div class="flex items-center justify-end gap-1">
                         <a href="{{ route('admin.users.edit', $user) }}" class="text-[#666] hover:text-[#0d0d0d] text-xs px-2 py-1 hover:bg-[#f5f5f5] rounded">এডিট</a>
@@ -119,5 +122,5 @@
         </tbody>
     </table>
 </div>
-<div class="mt-4">{{ $users->links() }}</div>
+<div class="mt-4">{{ $users->withQueryString()->links() }}</div>
 @endsection

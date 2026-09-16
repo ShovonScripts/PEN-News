@@ -8,7 +8,6 @@ use App\Models\Category;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -59,7 +58,7 @@ class DashboardController extends Controller
 
     public function storePost(Request $request): RedirectResponse
     {
-        if (!Auth::user()->is_editor) {
+        if (! Auth::user()->is_editor) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -74,9 +73,9 @@ class DashboardController extends Controller
 
         $slug = Str::slug($validated['title_bn']);
         if (empty($slug)) {
-            $slug = 'post-' . Str::random(8);
+            $slug = 'post-'.Str::random(8);
         }
-        $slug .= '-' . Str::random(4);
+        $slug .= '-'.Str::random(4);
 
         $validated['slug'] = $slug;
         $validated['author_id'] = Auth::id();
@@ -92,7 +91,7 @@ class DashboardController extends Controller
 
         $article = Article::create($validated);
 
-        if (!empty($validated['tags'])) {
+        if (! empty($validated['tags'])) {
             $tags = explode(',', $validated['tags']);
             foreach ($tags as $tag) {
                 ArticleTag::create([
@@ -112,6 +111,7 @@ class DashboardController extends Controller
         $words = preg_split('/\s+/u', trim($text));
         $wordCount = count($words);
         $minutes = (int) ceil($wordCount / 200);
+
         return max(1, $minutes);
     }
 }

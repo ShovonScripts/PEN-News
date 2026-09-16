@@ -48,6 +48,7 @@ class UserController extends Controller
     public function edit(User $user): View
     {
         $districts = District::orderBy('name_bn')->get();
+
         return view('admin.users.edit', compact('user', 'districts'));
     }
 
@@ -55,7 +56,7 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+            'email' => 'required|email|max:255|unique:users,email,'.$user->id,
             'phone' => 'nullable|string|max:20',
             'district_id' => 'nullable|exists:districts,id',
             'designation' => 'nullable|string|max:255',
@@ -78,7 +79,7 @@ class UserController extends Controller
         }
 
         // Prevent self-demotion from admin
-        if ($user->id === auth()->id() && !$validated['is_admin']) {
+        if ($user->id === auth()->id() && ! $validated['is_admin']) {
             return back()->with('error', 'আপনি নিজেকে অ্যাডমিন থেকে সরাতে পারবেন না!');
         }
 
@@ -90,6 +91,7 @@ class UserController extends Controller
     public function create(): View
     {
         $districts = District::orderBy('name_bn')->get();
+
         return view('admin.users.create', compact('districts'));
     }
 
@@ -132,6 +134,7 @@ class UserController extends Controller
         ]);
 
         $roleLabels = ['admin' => 'অ্যাডমিন', 'editor' => 'এডিটর', 'user' => 'ব্যবহারকারী'];
+
         return back()->with('success', "{$user->name} কে {$roleLabels[$request->role]} করা হয়েছে!");
     }
 
@@ -141,8 +144,9 @@ class UserController extends Controller
             return back()->with('error', 'আপনি নিজেকে নিষ্ক্রিয় করতে পারবেন না!');
         }
 
-        $user->update(['is_active' => !$user->is_active]);
+        $user->update(['is_active' => ! $user->is_active]);
         $status = $user->is_active ? 'সক্রিয়' : 'নিষ্ক্রিয়';
+
         return back()->with('success', "{$user->name} কে {$status} করা হয়েছে!");
     }
 
@@ -157,6 +161,7 @@ class UserController extends Controller
         }
 
         $user->delete();
+
         return redirect()->route('admin.users.index')->with('success', 'ব্যবহারকারী ডিলিট করা হয়েছে!');
     }
 }

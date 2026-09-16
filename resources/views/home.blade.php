@@ -13,8 +13,9 @@
                 @foreach($breakingStories as $story)
                 <a href="{{ route('article.show', $story->slug) }}" class="text-white/90 hover:text-white transition shrink-0 text-sm">{{ $story->title_bn }}</a>
                 @endforeach
+                {{-- Duplicate copy for marquee loop — hidden from assistive tech --}}
                 @foreach($breakingStories as $story)
-                <a href="{{ route('article.show', $story->slug) }}" class="text-white/90 hover:text-white transition shrink-0 text-sm">{{ $story->title_bn }}</a>
+                <a href="{{ route('article.show', $story->slug) }}" aria-hidden="true" tabindex="-1" class="text-white/90 hover:text-white transition shrink-0 text-sm">{{ $story->title_bn }}</a>
                 @endforeach
             </div>
         </div>
@@ -37,7 +38,7 @@
                     @if($slide->has_video)
                     @include('partials.youtube-embed', ['videoUrl' => $slide->video_url, 'mode' => 'thumb'])
                     @elseif($slide->featured_image)
-                    <img src="{{ $slide->featured_image }}" alt="" loading="lazy" class="w-full h-full object-cover transition duration-700 group-hover:scale-105">
+                    <img src="{{ $slide->featured_image_url }}" alt="" loading="lazy" class="w-full h-full object-cover transition duration-700 group-hover:scale-105">
                     @else
                     <div class="w-full h-full flex items-center justify-center text-white/10">
                         <svg class="h-20 w-20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
@@ -50,7 +51,7 @@
                     <span class="text-[10px] md:text-xs font-bold uppercase tracking-widest text-[#E02020] bg-white/10 px-2 py-0.5 inline-block mb-1.5">{{ $slide->category->name_bn }}</span>
                     @endif
                     <h2 class="font-serif text-base md:text-xl lg:text-2xl font-bold text-white leading-tight group-hover:text-[#E02020] transition-colors">{{ $slide->title_bn }}</h2>
-                    <p class="text-white/60 text-xs md:text-sm mt-1.5 max-w-2xl hidden md:block">{{ Str::limit($slide->excerpt_bn ?? strip_tags($slide->body_bn), 120) }}</p>
+                    <p class="text-white/70 text-xs md:text-sm mt-1.5 max-w-2xl hidden md:block">{{ Str::limit($slide->excerpt_bn ?? strip_tags($slide->body_bn), 120) }}</p>
                 </div>
             </a>
             @endforeach
@@ -58,14 +59,14 @@
 
         <div class="absolute bottom-2 md:bottom-4 right-4 md:right-8 flex items-center gap-2 z-10">
             @foreach($sliderArticles as $index => $slide)
-            <button type="button" onclick="goToSlide({{ $index }})" class="w-2 h-2 md:w-3 md:h-3 rounded-full transition-all duration-300 slider-dot {{ $index === 0 ? 'bg-[#E02020] w-4 md:w-6' : 'bg-white/50 hover:bg-white/80' }}" data-index="{{ $index }}" aria-label="Go to Slide {{ $index + 1 }}"></button>
+            <button type="button" onclick="goToSlide({{ $index }})" class="w-2 h-2 md:w-3 md:h-3 rounded-full transition-all duration-300 slider-dot {{ $index === 0 ? 'bg-[#E02020] w-4 md:w-6' : 'bg-white/50 hover:bg-white/80' }}" data-index="{{ $index }}" aria-label="স্লাইড {{ $index + 1 }}-এ যান"></button>
             @endforeach
         </div>
 
-        <button type="button" onclick="prevSlide()" class="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-10 w-8 h-8 md:w-10 md:h-10 bg-black/40 hover:bg-[#E02020] text-white flex items-center justify-center transition-colors rounded-full" aria-label="Previous Slide">
+        <button type="button" onclick="prevSlide()" class="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-10 w-8 h-8 md:w-10 md:h-10 bg-black/40 hover:bg-[#E02020] text-white flex items-center justify-center transition-colors rounded-full" aria-label="পূর্ববর্তী স্লাইড">
             <svg class="h-4 w-4 md:h-5 md:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
         </button>
-        <button type="button" onclick="nextSlide()" class="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-10 w-8 h-8 md:w-10 md:h-10 bg-black/40 hover:bg-[#E02020] text-white flex items-center justify-center transition-colors rounded-full" aria-label="Next Slide">
+        <button type="button" onclick="nextSlide()" class="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-10 w-8 h-8 md:w-10 md:h-10 bg-black/40 hover:bg-[#E02020] text-white flex items-center justify-center transition-colors rounded-full" aria-label="পরবর্তী স্লাইড">
             <svg class="h-4 w-4 md:h-5 md:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </button>
     </div>
@@ -118,10 +119,26 @@
         window.nextSlide = nextSlide;
         window.prevSlide = prevSlide;
 
-        resetAutoplay();
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        carousel.addEventListener('mouseenter', function() { clearInterval(autoplay); });
-        carousel.addEventListener('mouseleave', function() { resetAutoplay(); });
+        function stopAutoplay() {
+            clearInterval(autoplay);
+            if (progressBar) { progressBar.style.transition = 'none'; progressBar.style.width = '0%'; }
+        }
+
+        if (!reducedMotion) {
+            resetAutoplay();
+        }
+
+        carousel.addEventListener('mouseenter', function() { if (!reducedMotion) stopAutoplay(); });
+        carousel.addEventListener('mouseleave', function() { if (!reducedMotion) resetAutoplay(); });
+
+        // Pause autoplay while the slider has keyboard focus; resume when focus leaves.
+        carousel.addEventListener('focusin', function() { if (!reducedMotion) stopAutoplay(); });
+        carousel.addEventListener('focusout', function(e) {
+            if (reducedMotion) return;
+            if (!carousel.contains(e.relatedTarget)) resetAutoplay();
+        });
 
         carousel.addEventListener('touchstart', function(e) { touchStartX = e.changedTouches[0].screenX; }, {passive:true});
         carousel.addEventListener('touchend', function(e) {
@@ -146,15 +163,13 @@
         <div class="lg:col-span-8 space-y-4">
             {{-- Lead Story --}}
             @if($leadStory)
+            <div class="relative">
             <a href="{{ route('article.show', $leadStory->slug) }}" class="group block bg-[#0d0d0d] dark:bg-[#1a1a1a] border border-[#e0e0e0] dark:border-[#333] shadow-sm hover:shadow-md transition-all duration-300 hover-scale reveal stagger-1 relative">
-                <button type="button" class="btn-save" title="সংরক্ষণ করুন" aria-label="Save Article" onclick="event.preventDefault(); alert('Article saved!')">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-                </button>
                 <div class="relative aspect-[16/9] md:aspect-[21/9] bg-[#0d0d0d] overflow-hidden img-skeleton">
                     @if($leadStory->has_video)
                     @include('partials.youtube-embed', ['videoUrl' => $leadStory->video_url, 'mode' => 'thumb'])
                     @elseif($leadStory->featured_image)
-                    <img src="{{ $leadStory->featured_image }}" alt="" loading="lazy" class="w-full h-full object-cover transition duration-700 group-hover:scale-105">
+                    <img src="{{ $leadStory->featured_image_url }}" alt="" loading="lazy" class="w-full h-full object-cover transition duration-700 group-hover:scale-105">
                     @endif
                     <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent pointer-events-none"></div>
                     <div class="absolute bottom-0 left-0 right-0 p-3 md:p-5">
@@ -185,7 +200,7 @@
                     <span>@foreach($leadStory->staffs as $i => $s)@if($i>0), @endif<a href="{{ route('staff.articles', $s) }}" class="hover:text-[#E02020] transition font-semibold text-white/70">{{ $s->name_bn }}</a>@endforeach</span>
                     <span aria-hidden="true">•</span>
                     @endif
-                    <span>{{ $leadStory->published_at?->format('d F Y') }}</span>
+                    <span>{{ bn_date($leadStory->published_at) }}</span>
                     @if($leadStory->reading_time_minutes)<span aria-hidden="true">•</span><span>{{ $leadStory->reading_time_minutes }} মিনিট পড়া</span>@endif
                     <span class="ml-auto inline-flex items-center gap-1 text-xs font-bold text-[#E02020] group-hover:underline">
                         বিস্তারিত
@@ -193,6 +208,10 @@
                     </span>
                 </div>
             </a>
+            <button type="button" class="btn-save" data-save="{{ $leadStory->id }}" data-saved="{{ in_array($leadStory->id, $savedIds) ? 1 : 0 }}" title="সংরক্ষণ করুন" aria-label="আর্টিকেল সংরক্ষণ করুন">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+            </button>
+            </div>
             @endif
 
             {{-- Category Sections --}}
@@ -211,17 +230,14 @@
                     @if($featured || $sub->isNotEmpty())
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                         @if($featured)
-                        <div class="md:col-span-2">
+                        <div class="md:col-span-2 relative">
                             <a href="{{ route('article.show', $featured->slug) }}" class="group block h-full bg-white dark:bg-[#1e1e1e] border border-[#e0e0e0] dark:border-[#333] shadow-sm hover:shadow-md transition-all duration-300 hover-scale reveal stagger-2 relative">
-                                <button type="button" class="btn-save" title="সংরক্ষণ করুন" aria-label="Save Article" onclick="event.preventDefault(); alert('Article saved!')">
-                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-                                </button>
                                 @if($featured->has_video || $featured->featured_image)
                                 <div class="aspect-[16/9] bg-[#0d0d0d] dark:bg-[#1a1a1a] overflow-hidden relative img-skeleton">
                                     @if($featured->has_video)
                                     @include('partials.youtube-embed', ['videoUrl' => $featured->video_url, 'mode' => 'thumb'])
                                     @else
-                                    <img src="{{ $featured->featured_image }}" alt="" loading="lazy" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
+                                    <img src="{{ $featured->featured_image_url }}" alt="" loading="lazy" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
                                     @endif
                                 </div>
                                 @endif
@@ -233,22 +249,27 @@
                                     <p class="text-xs text-[#666] dark:text-[#999] mt-1 leading-relaxed line-clamp-2">{{ Str::limit($featured->excerpt_bn ?? strip_tags($featured->body_bn), 100) }}</p>
                                 </div>
                             </a>
+                            <button type="button" class="btn-save" data-save="{{ $featured->id }}" data-saved="{{ in_array($featured->id, $savedIds) ? 1 : 0 }}" title="সংরক্ষণ করুন" aria-label="আর্টিকেল সংরক্ষণ করুন">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                            </button>
                         </div>
                         @endif
 
                         @if($sub->isNotEmpty())
                         <div class="flex flex-col gap-3">
                             @foreach($sub as $story)
+                            <div class="relative">
                             <a href="{{ route('article.show', $story->slug) }}" class="group block bg-white dark:bg-[#1e1e1e] border border-[#e0e0e0] dark:border-[#333] shadow-sm hover:shadow-md transition-all duration-300 hover-scale reveal stagger-3 p-3 relative">
-                                <button type="button" class="btn-save" title="সংরক্ষণ করুন" aria-label="Save Article" onclick="event.preventDefault(); alert('Article saved!')">
-                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-                                </button>
                                 @if($story->is_editor_pick)
                                 <span class="text-[10px] font-bold uppercase tracking-widest text-[#E02020] border border-[#E02020] px-1 py-0.5 inline-block w-fit mb-1">এডিটরস পিক</span>
                                 @endif
                                 <h3 class="text-sm font-bold leading-snug group-hover:text-[#E02020] transition-colors">{{ $story->title_bn }}</h3>
                                 <p class="text-xs text-[#666] dark:text-[#999] mt-1 leading-relaxed line-clamp-2">{{ Str::limit($story->excerpt_bn ?? strip_tags($story->body_bn), 80) }}</p>
                             </a>
+                            <button type="button" class="btn-save" data-save="{{ $story->id }}" data-saved="{{ in_array($story->id, $savedIds) ? 1 : 0 }}" title="সংরক্ষণ করুন" aria-label="আর্টিকেল সংরক্ষণ করুন">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                            </button>
+                            </div>
                             @endforeach
                         </div>
                         @endif
@@ -258,13 +279,15 @@
                     @if($more->isNotEmpty())
                     <div class="bg-white dark:bg-[#1e1e1e] border border-[#e0e0e0] dark:border-[#333] divide-y divide-[#e0e0e0] dark:divide-[#333]">
                         @foreach($more as $story)
+                        <div class="relative">
                         <a href="{{ route('article.show', $story->slug) }}" class="group flex items-center gap-2 px-3 py-2 hover:bg-[#f5f5f5] dark:hover:bg-[#2a2a2a] transition-colors relative hover-scale reveal stagger-3">
-                            <button type="button" class="btn-save !right-2 !top-1 !w-6 !h-6" title="সংরক্ষণ করুন" aria-label="Save Article" onclick="event.preventDefault(); alert('Article saved!')">
-                                <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-                            </button>
                             <span class="w-1 h-1 rounded-full bg-[#E02020] shrink-0"></span>
                             <p class="text-[13px] font-medium leading-snug group-hover:text-[#E02020] transition-colors line-clamp-1">{{ $story->title_bn }}</p>
                         </a>
+                        <button type="button" class="btn-save right-1! top-1! w-6! h-6!" data-save="{{ $story->id }}" data-saved="{{ in_array($story->id, $savedIds) ? 1 : 0 }}" title="সংরক্ষণ করুন" aria-label="আর্টিকেল সংরক্ষণ করুন">
+                            <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                        </button>
+                        </div>
                         @endforeach
                     </div>
                     @endif
@@ -280,16 +303,14 @@
             @if($featuredStories->isNotEmpty())
             <div class="flex flex-col gap-3">
                 @foreach($featuredStories as $story)
+                <div class="relative">
                 <a href="{{ route('article.show', $story->slug) }}" class="group flex gap-2.5 bg-white dark:bg-[#1e1e1e] border border-[#e0e0e0] dark:border-[#333] shadow-sm hover:shadow-md transition-all duration-300 hover-scale reveal stagger-2 p-2.5 relative">
-                    <button type="button" class="btn-save" title="সংরক্ষণ করুন" aria-label="Save Article" onclick="event.preventDefault(); alert('Article saved!')">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-                    </button>
                     @if($story->has_video || $story->featured_image)
                     <div class="w-[100px] shrink-0 aspect-[4/3] bg-[#0d0d0d] dark:bg-[#1a1a1a] overflow-hidden relative img-skeleton">
                         @if($story->has_video)
                         @include('partials.youtube-embed', ['videoUrl' => $story->video_url, 'mode' => 'thumb'])
                         @else
-                        <img src="{{ $story->featured_image }}" alt="" loading="lazy" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
+                        <img src="{{ $story->featured_image_url }}" alt="" loading="lazy" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
                         @endif
                     </div>
                     @endif
@@ -298,9 +319,13 @@
                         <span class="text-xs font-bold uppercase tracking-widest text-[#E02020]">{{ $story->category->name_bn }}</span>
                         @endif
                         <h2 class="text-sm font-bold leading-snug mt-0.5 group-hover:text-[#E02020] transition-colors line-clamp-3">{{ $story->title_bn }}</h2>
-                        <p class="text-xs text-[#999] dark:text-[#777] mt-1">{{ $story->published_at?->format('d F Y') }}</p>
+                        <p class="text-xs text-[#999] dark:text-[#9a9a9a] mt-1">{{ bn_date($story->published_at) }}</p>
                     </div>
                 </a>
+                <button type="button" class="btn-save" data-save="{{ $story->id }}" data-saved="{{ in_array($story->id, $savedIds) ? 1 : 0 }}" title="সংরক্ষণ করুন" aria-label="আর্টিকেল সংরক্ষণ করুন">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                </button>
+                </div>
                 @endforeach
             </div>
             @endif
@@ -320,13 +345,13 @@
                             @if($story->has_video)
                             @include('partials.youtube-embed', ['videoUrl' => $story->video_url, 'mode' => 'thumb'])
                             @else
-                            <img src="{{ $story->featured_image }}" alt="" loading="lazy" class="w-full h-full object-cover transition duration-300 group-hover:scale-105">
+                            <img src="{{ $story->featured_image_url }}" alt="" loading="lazy" class="w-full h-full object-cover transition duration-300 group-hover:scale-105">
                             @endif
                         </div>
                         @endif
                         <div class="flex-1 min-w-0">
                             <p class="text-sm font-semibold leading-snug group-hover:text-[#E02020] dark:group-hover:text-[#ff6b6b] transition-colors line-clamp-2">{{ $story->title_bn }}</p>
-                            <p class="text-xs text-[#999] dark:text-[#777] mt-1">{{ $story->published_at?->format('d F Y') }}</p>
+                            <p class="text-xs text-[#999] dark:text-[#9a9a9a] mt-1">{{ bn_date($story->published_at) }}</p>
                         </div>
                     </a>
                     @endforeach
@@ -336,17 +361,21 @@
 
             {{-- Most Read --}}
             <div class="bg-white dark:bg-[#1e1e1e] border border-[#e0e0e0] dark:border-[#333] p-3">
-                <h3 class="text-[10px] font-bold uppercase tracking-widest text-[#999] dark:text-[#777] mb-2">সর্বাধিক পঠিত</h3>
+                <h3 class="text-[10px] font-bold uppercase tracking-widest text-[#999] dark:text-[#9a9a9a] mb-2">সর্বাধিক পঠিত</h3>
                 <div class="space-y-2">
+                    @if($mostRead->isNotEmpty())
                     @foreach($mostRead as $index => $story)
                     <a href="{{ route('article.show', $story->slug) }}" class="group flex gap-2 {{ $index > 0 ? 'pt-2 border-t border-[#e0e0e0] dark:border-[#333]' : '' }}">
                         <span class="font-serif text-lg font-bold text-[#ccc] dark:text-[#555] leading-none shrink-0 w-5">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
                         <div class="flex-1 min-w-0">
                             <p class="text-sm font-semibold leading-snug group-hover:text-[#E02020] dark:group-hover:text-[#ff6b6b] transition-colors">{{ $story->title_bn }}</p>
-                            <p class="text-xs text-[#999] dark:text-[#777] mt-1">{{ $story->published_at?->format('d F Y') }}</p>
+                            <p class="text-xs text-[#999] dark:text-[#9a9a9a] mt-1">{{ bn_date($story->published_at) }}</p>
                         </div>
                     </a>
                     @endforeach
+                    @else
+                    <p class="text-xs text-[#999] py-4 text-center">তথ্য পাওয়া যায়নি</p>
+                    @endif
                 </div>
             </div>
 
@@ -357,10 +386,31 @@
                 <svg class="h-5 w-5 text-white/40 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                 <h3 class="text-sm font-bold text-white mb-1">নিউজলেটার</h3>
                 <p class="text-xs text-white/50 mb-2">সাপ্তাহিক ডাইজেস্ট পেতে সাবস্ক্রাইব করুন</p>
-                <form class="flex gap-1.5" onsubmit="event.preventDefault();var i=this.querySelector('input');if(i.value.trim()){i.value='';alert('সাবস্ক্রিপশন সফল! ধন্যবাদ।')}">
-                    <input type="email" placeholder="ইমেইল ঠিকানা" required class="flex-1 px-2.5 py-1.5 text-sm text-[#1a1a1a] dark:text-white bg-white dark:bg-[#2a2a2a] border-0 focus:outline-none focus:ring-2 focus:ring-[#E02020]">
+                <form id="newsletterForm" class="flex gap-1.5" onsubmit="return handleNewsletterSubmit(event)">
+                    <label for="newsletter-email" class="sr-only">নিউজলেটার ইমেইল</label>
+                    <input type="email" id="newsletter-email" name="email" placeholder="ইমেইল ঠিকানা" required class="flex-1 px-2.5 py-1.5 text-sm text-[#1a1a1a] dark:text-white bg-white dark:bg-[#2a2a2a] border-0 focus:outline-none focus:ring-2 focus:ring-[#E02020]">
                     <button type="submit" class="bg-[#E02020] text-white px-3 py-1.5 text-sm font-medium hover:bg-red-700 transition shrink-0">সাবস্ক্রাইব</button>
                 </form>
+                <p id="newsletterMsg" class="text-xs mt-1.5 hidden"></p>
+                <script>
+                function handleNewsletterSubmit(e){
+                    e.preventDefault();
+                    var form=e.target,btn=form.querySelector('button'),email=form.querySelector('input').value.trim(),msg=document.getElementById('newsletterMsg');
+                    if(!email)return false;
+                    btn.disabled=true;btn.textContent='...';
+                    fetch('{{ route("newsletter.subscribe") }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify({email:email})})
+                    .then(function(r){return r.json()}).then(function(d){
+                        msg.textContent=d.message;msg.className='text-xs mt-1.5 text-green-400';msg.classList.remove('hidden');
+                        form.querySelector('input').value='';
+                        btn.disabled=false;btn.textContent='সাবস্ক্রাইব';
+                        setTimeout(function(){msg.classList.add('hidden')},4000);
+                    }).catch(function(){
+                        msg.textContent='একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।';msg.className='text-xs mt-1.5 text-red-400';msg.classList.remove('hidden');
+                        btn.disabled=false;btn.textContent='সাবস্ক্রাইব';
+                    });
+                    return false;
+                }
+                </script>
             </div>
 
             {{-- Facebook Page Plugin --}}

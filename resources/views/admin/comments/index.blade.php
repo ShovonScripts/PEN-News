@@ -26,7 +26,7 @@
                         {{ $comment->status === 'approved' ? 'অনুমোদিত' : ($comment->status === 'rejected' ? 'প্রত্যাখ্যাত' : 'অপেক্ষমান') }}
                     </span>
                 </td>
-                <td class="p-3 text-[#999] text-xs">{{ $comment->created_at->diffForHumans() }}</td>
+                <td class="p-3 text-[#999] text-xs">{{ bn_age($comment->created_at) }}</td>
                 <td class="p-3 text-right whitespace-nowrap">
                     @if($comment->status !== 'approved')
                     <form method="POST" action="{{ route('admin.comments.approve', $comment) }}" class="inline">@csrf <button type="submit" class="text-green-600 hover:text-green-800 text-xs mr-2">অনুমোদন</button></form>

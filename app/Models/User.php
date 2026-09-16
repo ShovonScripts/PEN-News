@@ -15,7 +15,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable implements MustVerifyEmailContract
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, MustVerifyEmail;
+    use HasFactory, MustVerifyEmail, Notifiable;
 
     protected $fillable = [
         'name', 'email', 'phone', 'google_id',
@@ -39,6 +39,21 @@ class User extends Authenticatable implements MustVerifyEmailContract
             'is_active' => 'boolean',
             'birthday' => 'date',
         ];
+    }
+
+    public function getAvatarUrlAttribute(): ?string
+    {
+        if (! $this->avatar) {
+            return null;
+        }
+        if (preg_match('#^(https?://|data:|//)#i', $this->avatar)) {
+            return $this->avatar;
+        }
+        if (str_starts_with($this->avatar, 'storage/')) {
+            return asset($this->avatar);
+        }
+
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($this->avatar);
     }
 
     public function district(): BelongsTo

@@ -16,6 +16,7 @@ class AuthController extends Controller
     public function showRegister(): View
     {
         $districts = District::orderBy('name_bn')->get();
+
         return view('auth.register', compact('districts'));
     }
 
@@ -81,6 +82,7 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect('/');
     }
 }

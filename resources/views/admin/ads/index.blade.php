@@ -7,6 +7,10 @@
         <h1 class="text-2xl font-bold">বিজ্ঞাপন ম্যানেজার</h1>
     </div>
     <div class="flex items-center gap-2">
+        <a href="{{ route('admin.ads.history') }}" class="border border-[#e0e0e0] dark:border-[#444] text-[#666] dark:text-[#aaa] px-4 py-2 text-xs font-medium hover:bg-[#f5f5f5] dark:hover:bg-[#2a2a2a] transition flex items-center gap-1">
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            হিস্টোরি
+        </a>
         <a href="{{ route('admin.settings.index', ['tab' => 'general']) }}" class="border border-[#e0e0e0] dark:border-[#444] text-[#666] dark:text-[#aaa] px-4 py-2 text-xs font-medium hover:bg-[#f5f5f5] dark:hover:bg-[#2a2a2a] transition flex items-center gap-1">
             <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             সেটিংস
@@ -87,11 +91,11 @@
                     @if($scheduleStatus === 'active' && !$ad->starts_at && !$ad->ends_at)
                         <span class="text-[#999]">সর্বদা</span>
                     @elseif($scheduleStatus === 'upcoming')
-                        <span class="text-yellow-600 dark:text-yellow-400">{{ $ad->starts_at?->format('d M Y') }}</span>
+                        <span class="text-yellow-600 dark:text-yellow-400">{{ bn_date_short($ad->starts_at) }}</span>
                     @elseif($scheduleStatus === 'expired')
-                        <span class="text-red-500">{{ $ad->ends_at?->format('d M Y') }} পর্যন্ত</span>
+                        <span class="text-red-500">{{ bn_date_short($ad->ends_at) }} পর্যন্ত</span>
                     @else
-                        <span class="text-green-600 dark:text-green-400">{{ $ad->starts_at?->format('d M Y') }} - {{ $ad->ends_at?->format('d M Y') }}</span>
+                        <span class="text-green-600 dark:text-green-400">{{ bn_date_short($ad->starts_at) }} - {{ bn_date_short($ad->ends_at) }}</span>
                     @endif
                 </td>
                 <td class="p-3">

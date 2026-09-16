@@ -26,14 +26,16 @@
             <form method="POST" action="{{ route('admin.login.attempt') }}" class="space-y-4">
                 @csrf
                 <div>
-                    <label class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">ইমেইল</label>
-                    <input type="email" name="email" value="{{ old('email') }}" required
+                    <label for="admin-login-email" class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">ইমেইল</label>
+                    <input type="email" id="admin-login-email" name="email" value="{{ old('email') }}" required
                         class="w-full border border-[#e0e0e0] dark:border-[#444] px-4 py-2.5 text-sm focus:outline-none focus:border-[#E02020] dark:focus:border-[#ff6b6b] transition">
+                    @error('email')<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">পাসওয়ার্ড</label>
-                    <input type="password" name="password" required
+                    <label for="admin-login-password" class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">পাসওয়ার্ড</label>
+                    <input type="password" id="admin-login-password" name="password" required
                         class="w-full border border-[#e0e0e0] dark:border-[#444] px-4 py-2.5 text-sm focus:outline-none focus:border-[#E02020] dark:focus:border-[#ff6b6b] transition">
+                    @error('password')<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ $message }}</p>@enderror
                 </div>
                 <button type="submit"
                     class="w-full bg-[#E02020] dark:bg-[#cc1a1a] text-white py-3 font-medium hover:bg-red-700 dark:hover:bg-[#b71c1c] transition text-sm">
@@ -41,7 +43,7 @@
                 </button>
             </form>
 
-            <p class="text-center text-xs text-[#999] dark:text-[#777] mt-6">
+            <p class="text-center text-xs text-[#999] dark:text-[#9a9a9a] mt-6">
                 <a href="{{ route('login') }}" class="hover:text-[#E02020] dark:hover:text-[#ff6b6b] transition">ইউজার লগইন →</a>
             </p>
         </div>

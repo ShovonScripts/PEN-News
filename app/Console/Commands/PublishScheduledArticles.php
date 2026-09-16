@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 class PublishScheduledArticles extends Command
 {
     protected $signature = 'articles:publish-scheduled';
+
     protected $description = 'Publish articles that are scheduled for now or earlier';
 
     public function handle(): void

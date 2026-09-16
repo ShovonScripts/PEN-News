@@ -30,14 +30,14 @@
                     </span>
                     <div class="w-14 h-14 bg-[#f5f5f5] dark:bg-[#2a2a2a] border border-[#e0e0e0] dark:border-[#333] shrink-0 overflow-hidden flex items-center justify-center text-[#ccc] text-xs">
                         @if($article->featured_image)
-                        <img src="{{ $article->featured_image }}" alt="" class="w-full h-full object-cover">
+                        <img loading="lazy" src="{{ $article->featured_image_url }}" alt="" class="w-full h-full object-cover">
                         @else
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                         @endif
                     </div>
                     <div class="min-w-0 flex-1">
                         <p class="text-sm font-medium truncate">{{ $article->title_bn }}</p>
-                        <p class="text-xs text-[#999]">{{ $article->category?->name_bn }} — {{ $article->published_at?->format('d/m/Y') }}</p>
+                        <p class="text-xs text-[#999]">{{ $article->category?->name_bn }} — {{ bn_date_short($article->published_at) }}</p>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         <button type="button" onclick="removeFromSlider({{ $article->id }})" class="text-xs text-[#999] hover:text-[#E02020] transition px-2 py-1 border border-[#e0e0e0] dark:border-[#444] hover:border-red-300" title="স্লাইডার থেকে সরান">
@@ -68,7 +68,7 @@
                 <div class="flex items-center gap-3 px-5 py-3 admin-hover-row">
                     <div class="w-10 h-10 bg-[#f5f5f5] dark:bg-[#2a2a2a] border border-[#e0e0e0] dark:border-[#333] shrink-0 overflow-hidden flex items-center justify-center text-[#ccc] text-xs">
                         @if($article->featured_image)
-                        <img src="{{ $article->featured_image }}" alt="" class="w-full h-full object-cover">
+                        <img loading="lazy" src="{{ $article->featured_image_url }}" alt="" class="w-full h-full object-cover">
                         @else
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                         @endif

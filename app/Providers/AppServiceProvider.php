@@ -5,9 +5,10 @@ namespace App\Providers;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Contact;
+use App\Models\Media;
+use App\Models\NewsletterSubscriber;
 use App\Models\Setting;
 use App\Models\User;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,7 +23,9 @@ class AppServiceProvider extends ServiceProvider
                 'pendingCount' => Article::where('status', 'submitted')->count(),
                 'scheduledCount' => Article::where('status', 'scheduled')->count(),
                 'adminCount' => User::where('is_admin', true)->count(),
-                'unreadContactCount' => Schema::hasTable('contacts') ? Contact::unread()->count() : 0,
+                'unreadContactCount' => Contact::unread()->count(),
+                'subscriberCount' => NewsletterSubscriber::active()->count(),
+                'mediaCount' => Media::count(),
             ]);
         });
 

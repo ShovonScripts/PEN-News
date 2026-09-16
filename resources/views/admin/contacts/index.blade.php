@@ -42,7 +42,7 @@
                     <span class="text-xs px-2 py-0.5 bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400">অপঠিত</span>
                     @endif
                 </td>
-                <td class="p-3 text-[#999] text-xs">{{ $contact->created_at->diffForHumans() }}</td>
+                <td class="p-3 text-[#999] text-xs">{{ bn_age($contact->created_at) }}</td>
                 <td class="p-3 text-right whitespace-nowrap">
                     <a href="{{ route('admin.contacts.show', $contact) }}" class="text-xs text-[#E02020] hover:underline px-2">দেখুন</a>
                     <form method="POST" action="{{ route('admin.contacts.destroy', $contact) }}" class="inline" onsubmit="return confirm('বার্তাটি ডিলিট করবেন?')">
@@ -62,7 +62,7 @@
 
 @if($contacts->hasPages())
 <div class="mt-6">
-    {{ $contacts->links() }}
+    {{ $contacts->withQueryString()->links() }}
 </div>
 @endif
 @endsection

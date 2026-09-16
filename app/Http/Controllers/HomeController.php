@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ArticleStatus;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Setting;
-use App\Models\PageView;
-use App\Enums\ArticleStatus;
-use Illuminate\View\View;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\View\View;
 
 class HomeController extends Controller
 {
@@ -28,7 +26,8 @@ class HomeController extends Controller
                     ->take(4)
                     ->get();
             }
-            return $activeCategories->filter(fn($c) => $c->articles->isNotEmpty());
+
+            return $activeCategories->filter(fn ($c) => $c->articles->isNotEmpty());
         });
 
         $leadStory = Cache::remember('home_lead_story', $cacheTtl, function () {
@@ -60,6 +59,7 @@ class HomeController extends Controller
                     ->take(3)
                     ->get();
             }
+
             return $stories;
         });
 
@@ -105,10 +105,14 @@ class HomeController extends Controller
             return Setting::get('social_facebook', 'https://www.facebook.com/PENNewsBD');
         });
 
+        $savedIds = auth()->check()
+            ? auth()->user()->savedArticles()->pluck('article_id')->all()
+            : [];
+
         return view('home', compact(
             'categories', 'leadStory', 'featuredStories',
             'breakingStories', 'mostRead', 'editorPicks',
-            'sliderArticles', 'facebookUrl'
+            'sliderArticles', 'facebookUrl', 'savedIds'
         ));
     }
 }

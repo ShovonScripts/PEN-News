@@ -29,7 +29,7 @@
         {{-- Photo --}}
         <div class="aspect-square overflow-hidden bg-[#0d0d0d] dark:bg-[#0a0a0a]">
           @if($person->photo)
-            <img src="{{ $person->photo }}" alt=""
+            <img loading="lazy" src="{{ $person->photo_url }}" alt=""
                  class="w-full h-full object-cover grayscale group-hover:grayscale-[60%] transition duration-300">
           @else
             <div class="w-full h-full flex items-center justify-center">
@@ -42,7 +42,7 @@
         <div class="p-3.5 flex flex-col flex-1 border-t-2 border-[#0d0d0d] dark:border-white">
           <p class="text-sm font-medium text-[#0d0d0d] dark:text-white leading-snug">{{ $person->name_bn }}</p>
           @if($person->designation_bn)
-            <p class="text-xs tracking-[0.06em] uppercase text-[#666] dark:text-[#777] mt-1">{{ $person->designation_bn }}</p>
+            <p class="text-xs tracking-[0.06em] uppercase text-[#666] dark:text-[#9a9a9a] mt-1">{{ $person->designation_bn }}</p>
           @endif
           @if($person->bio_bn)
             <p class="text-xs text-[#888] dark:text-[#666] mt-2 leading-relaxed line-clamp-2 flex-1">{{ Str::limit($person->bio_bn, 90) }}</p>
@@ -50,7 +50,7 @@
             <div class="flex-1"></div>
           @endif
           <div class="flex justify-end items-center mt-3 pt-2.5 border-t border-[#e0e0e0] dark:border-[#333]">
-            <span class="text-xs tracking-[0.08em] uppercase text-[#666] dark:text-[#777] flex items-center gap-1">
+            <span class="text-xs tracking-[0.08em] uppercase text-[#666] dark:text-[#9a9a9a] flex items-center gap-1">
               সংবাদ
               <svg class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
             </span>
@@ -65,7 +65,7 @@
 
   @if($staffGroups->isEmpty())
   <div class="text-center py-16 border border-[#e0e0e0] dark:border-[#333]">
-    <p class="text-sm text-[#999] dark:text-[#777]">কোনো স্টাফ তথ্য পাওয়া যায়নি।</p>
+    <p class="text-sm text-[#999] dark:text-[#9a9a9a]">কোনো স্টাফ তথ্য পাওয়া যায়নি।</p>
   </div>
   @endif
 </div>

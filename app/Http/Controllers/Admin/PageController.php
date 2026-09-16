@@ -24,11 +24,11 @@ class PageController extends Controller
     {
         $allowed = ['privacy', 'terms'];
 
-        if (!in_array($slug, $allowed)) {
+        if (! in_array($slug, $allowed)) {
             abort(404);
         }
 
-        $content = Setting::get('page_' . $slug, '');
+        $content = Setting::get('page_'.$slug, '');
         $titles = [
             'privacy' => ['bn' => 'প্রাইভেসি পলিসি', 'en' => 'Privacy Policy'],
             'terms' => ['bn' => 'শর্তাবলী ও নিয়মাবলী', 'en' => 'Terms & Conditions'],
@@ -46,7 +46,7 @@ class PageController extends Controller
     {
         $allowed = ['privacy', 'terms'];
 
-        if (!in_array($slug, $allowed)) {
+        if (! in_array($slug, $allowed)) {
             abort(404);
         }
 
@@ -54,7 +54,7 @@ class PageController extends Controller
             'content' => 'nullable|string',
         ]);
 
-        Setting::set('page_' . $slug, $request->input('content', ''));
+        Setting::set('page_'.$slug, $request->input('content', ''));
 
         return redirect()->route('admin.pages.index')
             ->with('success', 'পেজ কন্টেন্ট আপডেট হয়েছে!');

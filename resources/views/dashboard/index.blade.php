@@ -78,45 +78,51 @@
                 <form method="POST" action="{{ route('dashboard.post.store') }}" enctype="multipart/form-data" class="space-y-4">
                     @csrf
                     <div>
-                        <label class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">শিরোনাম *</label>
-                        <input type="text" name="title_bn" value="{{ old('title_bn') }}" required
-                            class="w-full border border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a] dark:text-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d] dark:focus:border-[#888] transition">
+                        <label for="dashboard-title-bn" class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">শিরোনাম *</label>
+                        <input type="text" id="dashboard-title-bn" name="title_bn" value="{{ old('title_bn') }}" required
+                            class="w-full border border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a] dark:text-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d] dark:focus:border-[#888] transition @error('title_bn') border-red-500 @enderror">
+                        @error('title_bn')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">বিভাগ *</label>
-                            <select name="category_id" required
-                                class="w-full border border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a] dark:text-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d] dark:focus:border-[#888] transition">
+                            <label for="dashboard-category-id" class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">বিভাগ *</label>
+                            <select id="dashboard-category-id" name="category_id" required
+                                class="w-full border border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a] dark:text-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d] dark:focus:border-[#888] transition @error('category_id') border-red-500 @enderror">
                                 <option value="">বিভাগ নির্বাচন করুন</option>
                                 @foreach($categories as $cat)
                                     <option value="{{ $cat->id }}" @selected(old('category_id') == $cat->id)>{{ $cat->name_bn }}</option>
                                 @endforeach
                             </select>
+                            @error('category_id')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">ট্যাগ (কমা দিয়ে)</label>
-                            <input type="text" name="tags" value="{{ old('tags') }}" placeholder="শিক্ষা, নীতি, সরকার"
-                                class="w-full border border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a] dark:text-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d] dark:focus:border-[#888] transition">
+                            <label for="dashboard-tags" class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">ট্যাগ (কমা দিয়ে)</label>
+                            <input type="text" id="dashboard-tags" name="tags" value="{{ old('tags') }}" placeholder="শিক্ষা, নীতি, সরকার"
+                                class="w-full border border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a] dark:text-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d] dark:focus:border-[#888] transition @error('tags') border-red-500 @enderror">
+                            @error('tags')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                         </div>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">সারসংক্ষেপ</label>
-                        <textarea name="excerpt_bn" rows="2"
-                            class="w-full border border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a] dark:text-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d] dark:focus:border-[#888] transition">{{ old('excerpt_bn') }}</textarea>
+                        <label for="dashboard-excerpt-bn" class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">সারসংক্ষেপ</label>
+                        <textarea id="dashboard-excerpt-bn" name="excerpt_bn" rows="2"
+                            class="w-full border border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a] dark:text-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d] dark:focus:border-[#888] transition @error('excerpt_bn') border-red-500 @enderror">{{ old('excerpt_bn') }}</textarea>
+                        @error('excerpt_bn')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">বিবরণ *</label>
-                        <textarea name="body_bn" rows="8" required
-                            class="w-full border border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a] dark:text-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d] dark:focus:border-[#888] transition leading-relaxed">{{ old('body_bn') }}</textarea>
-                        <p class="text-xs text-[#999] dark:text-[#777] mt-1">HTML ট্যাগ ব্যবহার করা যাবে। পূর্ণাঙ্গ এডিটর ব্যবহার করতে চাইলে উপরের লিংকে ক্লিক করুন।</p>
+                        <label for="dashboard-body-bn" class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">বিবরণ *</label>
+                        <textarea id="dashboard-body-bn" name="body_bn" rows="8" required
+                            class="w-full border border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a] dark:text-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d] dark:focus:border-[#888] transition leading-relaxed @error('body_bn') border-red-500 @enderror">{{ old('body_bn') }}</textarea>
+                        @error('body_bn')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                        <p class="text-xs text-[#999] dark:text-[#9a9a9a] mt-1">HTML ট্যাগ ব্যবহার করা যাবে। পূর্ণাঙ্গ এডিটর ব্যবহার করতে চাইলে উপরের লিংকে ক্লিক করুন।</p>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">ফিচারড ইমেজ</label>
+                        <label for="dashboard-featured-image" class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">ফিচারড ইমেজ</label>
                         <div class="flex gap-2">
-                            <input type="file" name="featured_image" accept="image/*"
-                                class="flex-1 border border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a] dark:text-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d] dark:focus:border-[#888] transition file:mr-3 file:border-0 file:bg-[#f5f5f5] dark:file:bg-[#333] file:px-3 file:py-1.5 file:text-xs file:font-medium">
+                            <input type="file" id="dashboard-featured-image" name="featured_image" accept="image/*"
+                                class="flex-1 border border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a] dark:text-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d] dark:focus:border-[#888] transition file:mr-3 file:border-0 file:bg-[#f5f5f5] dark:file:bg-[#333] file:px-3 file:py-1.5 file:text-xs file:font-medium @error('featured_image') border-red-500 @enderror">
                         </div>
-                        <p class="text-xs text-[#999] dark:text-[#777] mt-1">JPG, PNG বা WEBP ফাইল নির্বাচন করুন</p>
+                        @error('featured_image')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                        <p class="text-xs text-[#999] dark:text-[#9a9a9a] mt-1">JPG, PNG বা WEBP ফাইল নির্বাচন করুন</p>
                     </div>
                     <div class="flex justify-end pt-2">
                         <button type="submit"
@@ -152,10 +158,14 @@
                             @foreach($articles as $article)
                             <tr class="hover:bg-[#fafafa] dark:hover:bg-[#2a2a2a]">
                                 <td class="p-3">
+                                    @if($article->status === 'published')
                                     <a href="{{ route('article.show', $article->slug) }}"
-                                        class="text-sm font-medium dark:text-white hover:text-[#E02020] dark:hover:text-[#ff6b6b] transition line-clamp-1 {{ $article->status === 'draft' ? 'text-[#999] dark:text-[#777]' : '' }}">
+                                        class="text-sm font-medium dark:text-white hover:text-[#E02020] dark:hover:text-[#ff6b6b] transition line-clamp-1">
                                         {{ Str::limit($article->title_bn, 50) }}
                                     </a>
+                                    @else
+                                    <span class="text-sm font-medium text-[#999] dark:text-[#9a9a9a] line-clamp-1" title="প্রকাশের পর লিংক কাজ করবে">{{ Str::limit($article->title_bn, 50) }}</span>
+                                    @endif
                                 </td>
                                 <td class="p-3 text-[#666] dark:text-[#999] hidden md:table-cell text-xs">{{ $article->category?->name_bn ?? '-' }}</td>
                                 <td class="p-3">
@@ -176,8 +186,8 @@
                                         {{ $statusLabels[$article->status] ?? $article->status }}
                                     </span>
                                 </td>
-                                <td class="p-3 text-[#999] dark:text-[#777] text-xs hidden sm:table-cell">
-                                    {{ $article->created_at->format('d/m/Y') }}
+                                <td class="p-3 text-[#999] dark:text-[#9a9a9a] text-xs hidden sm:table-cell">
+                                    {{ bn_date_short($article->created_at) }}
                                 </td>
                             </tr>
                             @endforeach
@@ -190,7 +200,7 @@
                 @else
                 <div class="p-8 text-center">
                     <svg class="h-10 w-10 mx-auto text-[#ccc] dark:text-[#555] mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
-                    <p class="text-sm text-[#999] dark:text-[#777]">আপনি এখনো কোনো পোস্ট জমা দেননি।</p>
+                    <p class="text-sm text-[#999] dark:text-[#9a9a9a]">আপনি এখনো কোনো পোস্ট জমা দেননি।</p>
                 </div>
                 @endif
             </div>
@@ -225,12 +235,12 @@
                         <div class="pb-3 border-b border-[#e0e0e0] dark:border-[#333] last:border-0 last:pb-0">
                             <a href="{{ route('article.show', $saved->article->slug) }}"
                                 class="text-sm font-semibold hover:text-[#E02020] dark:hover:text-[#ff6b6b] transition-colors dark:text-[#e0e0e0]">{{ $saved->article->title_bn }}</a>
-                            <p class="text-xs text-[#999] dark:text-[#777] mt-0.5">{{ $saved->article->published_at?->diffForHumans() }}</p>
+                            <p class="text-xs text-[#999] dark:text-[#9a9a9a] mt-0.5">{{ bn_age($saved->article->published_at) }}</p>
                         </div>
                         @endforeach
                     </div>
                     @if($savedArticles->count() >= 5)
-                    <a href="{{ route('profile.show') }}" class="block text-center text-xs text-[#E02020] hover:text-red-700 transition mt-4 font-medium">সব দেখুন</a>
+                    <a href="{{ route('profile.show', ['tab' => 'saved']) }}" class="block text-center text-xs text-[#E02020] hover:text-red-700 transition mt-4 font-medium">সব দেখুন</a>
                     @endif
                 </div>
                 @endif
@@ -243,7 +253,7 @@
                         <div class="pb-3 border-b border-[#e0e0e0] dark:border-[#333] last:border-0 last:pb-0">
                             <p class="text-sm dark:text-[#e0e0e0]">{{ Str::limit($comment->body, 120) }}</p>
                             <div class="flex items-center gap-2 mt-1">
-                                <span class="text-xs text-[#999] dark:text-[#777]">{{ $comment->created_at->diffForHumans() }}</span>
+                                <span class="text-xs text-[#999] dark:text-[#9a9a9a]">{{ bn_age($comment->created_at) }}</span>
                                 <span class="text-[#ccc] dark:text-[#555]">|</span>
                                 <a href="{{ route('article.show', $comment->article?->slug) }}" class="text-xs text-[#E02020] hover:text-red-700 transition">{{ $comment->article?->title_bn ?? '(অপসারিত)' }}</a>
                             </div>
@@ -251,7 +261,7 @@
                         @endforeach
                     </div>
                     @if($comments->count() >= 5)
-                    <a href="{{ route('profile.show') }}" class="block text-center text-xs text-[#E02020] hover:text-red-700 transition mt-4 font-medium">সব দেখুন</a>
+                    <a href="{{ route('profile.show', ['tab' => 'comments']) }}" class="block text-center text-xs text-[#E02020] hover:text-red-700 transition mt-4 font-medium">সব দেখুন</a>
                     @endif
                 </div>
                 @endif
@@ -259,7 +269,7 @@
                 @if($savedArticles->isEmpty() && $comments->isEmpty())
                 <div class="lg:col-span-2 bg-white dark:bg-[#1e1e1e] border border-[#e0e0e0] dark:border-[#333] p-8 text-center">
                     <svg class="h-10 w-10 mx-auto text-[#ccc] dark:text-[#555] mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
-                    <p class="text-sm text-[#999] dark:text-[#777]">এখনো কোনো কার্যকলাপ নেই। সংবাদ পড়া শুরু করুন এবং মন্তব্য করুন!</p>
+                    <p class="text-sm text-[#999] dark:text-[#9a9a9a]">এখনো কোনো কার্যকলাপ নেই। সংবাদ পড়া শুরু করুন এবং মন্তব্য করুন!</p>
                     <a href="/" class="inline-block mt-4 bg-[#E02020] text-white text-sm px-5 py-2 hover:bg-red-700 transition">সংবাদ পড়ুন</a>
                 </div>
                 @endif

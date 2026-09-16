@@ -4,7 +4,7 @@
 <div class="flex items-center justify-between mb-6">
     <div>
         <h1 class="text-2xl font-bold">ড্যাশবোর্ড</h1>
-        <p class="text-xs text-[#999] dark:text-[#777] mt-0.5">আজকের ভিজিটর: <strong class="text-[#E02020] dark:text-[#ff6b6b]">{{ number_format($todayViews) }}</strong></p>
+        <p class="text-xs text-[#999] dark:text-[#9a9a9a] mt-0.5">আজকের ভিজিটর: <strong class="text-[#E02020] dark:text-[#ff6b6b]">{{ number_format($todayViews) }}</strong></p>
     </div>
     <a href="{{ route('admin.articles.create') }}" class="btn-danger flex items-center gap-2">
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
@@ -47,7 +47,7 @@
     <div class="lg:col-span-2 admin-card">
         <div class="flex items-center justify-between px-5 py-3 border-b border-[#e0e0e0] dark:border-[#333]">
             <h2 class="text-sm font-bold">সর্বশেষ আর্টিকেল</h2>
-            <a href="{{ route('admin.articles.index') }}" class="text-xs text-[#999] dark:text-[#777] hover:text-[#0d0d0d] dark:hover:text-white transition">সব দেখুন →</a>
+            <a href="{{ route('admin.articles.index') }}" class="text-xs text-[#999] dark:text-[#9a9a9a] hover:text-[#0d0d0d] dark:hover:text-white transition">সব দেখুন →</a>
         </div>
         <div class="divide-y divide-[#e0e0e0] dark:divide-[#333]">
             @foreach($recentArticles as $article)
@@ -61,7 +61,7 @@
                     <span class="text-xs px-1.5 py-0.5 {{ match($article->status) { 'published' => 'badge-published', 'scheduled' => 'badge-scheduled', default => 'badge-draft' } }}">
                         {{ $article->status === 'published' ? 'প্রকাশিত' : ($article->status === 'scheduled' ? 'নির্ধারিত' : 'খসড়া') }}
                     </span>
-                    <span class="text-xs text-[#999] dark:text-[#777]">{{ $article->created_at->format('d/m') }}</span>
+                    <span class="text-xs text-[#999] dark:text-[#9a9a9a]">{{ bn_date_min($article->created_at) }}</span>
                 </div>
             </div>
             @endforeach
@@ -95,7 +95,7 @@
                 <div class="flex items-center gap-2 text-sm py-1 border-b border-[#e0e0e0] dark:border-[#333] last:border-0">
                     <span class="text-[10px] font-bold text-[#ccc] dark:text-[#555] w-4 shrink-0 text-right">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                     <span class="truncate flex-1">{{ Str::limit($article->title_bn, 40) }}</span>
-                    <span class="text-xs text-[#999] dark:text-[#777] shrink-0">{{ number_format($article->view_count) }}</span>
+                    <span class="text-xs text-[#999] dark:text-[#9a9a9a] shrink-0">{{ number_format($article->view_count) }}</span>
                 </div>
                 @endforeach
             </div>
@@ -112,7 +112,7 @@
                 @foreach($recentComments as $comment)
                 <div class="text-sm py-2 border-b border-[#e0e0e0] dark:border-[#333] last:border-0">
                     <p class="text-xs text-[#666] dark:text-[#999]">{{ Str::limit($comment->body, 60) }}</p>
-                    <p class="text-[10px] text-[#999] dark:text-[#777] mt-0.5">
+                    <p class="text-[10px] text-[#999] dark:text-[#9a9a9a] mt-0.5">
                         <span class="font-medium">{{ $comment->user?->name }}</span>
                         @if($comment->article?->title_bn)
                         <span class="mx-1">—</span>
@@ -122,7 +122,7 @@
                 </div>
                 @endforeach
             </div>
-            <a href="{{ route('admin.comments.index') }}" class="text-xs text-[#999] dark:text-[#777] hover:text-[#0d0d0d] dark:hover:text-white transition mt-2 inline-block flex items-center gap-1">
+            <a href="{{ route('admin.comments.index') }}" class="text-xs text-[#999] dark:text-[#9a9a9a] hover:text-[#0d0d0d] dark:hover:text-white transition mt-2 inline-block flex items-center gap-1">
                 সব মন্তব্য
                 <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </a>

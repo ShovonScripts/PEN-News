@@ -11,63 +11,70 @@
 
         <div class="grid grid-cols-2 gap-4">
             <div>
-                <label class="block text-sm font-medium text-[#666] mb-1">নাম *</label>
-                <input type="text" name="name" value="{{ old('name') }}" required
+                <label for="user-name" class="block text-sm font-medium text-[#666] mb-1">নাম *</label>
+                <input type="text" id="user-name" name="name" value="{{ old('name') }}" required
                     class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">
+                @error('name')<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ $message }}</p>@enderror
             </div>
             <div>
-                <label class="block text-sm font-medium text-[#666] mb-1">ইমেইল *</label>
-                <input type="email" name="email" value="{{ old('email') }}" required
+                <label for="user-email" class="block text-sm font-medium text-[#666] mb-1">ইমেইল *</label>
+                <input type="email" id="user-email" name="email" value="{{ old('email') }}" required
                     class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">
+                @error('email')<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ $message }}</p>@enderror
             </div>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
             <div>
-                <label class="block text-sm font-medium text-[#666] mb-1">ফোন</label>
-                <input type="text" name="phone" value="{{ old('phone') }}"
+                <label for="user-phone" class="block text-sm font-medium text-[#666] mb-1">ফোন</label>
+                <input type="text" id="user-phone" name="phone" value="{{ old('phone') }}"
                     class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">
+                @error('phone')<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ $message }}</p>@enderror
             </div>
             <div>
-                <label class="block text-sm font-medium text-[#666] mb-1">জেলা</label>
-                <select name="district_id" class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0d0d0d]">
+                <label for="user-district" class="block text-sm font-medium text-[#666] mb-1">জেলা</label>
+                <select id="user-district" name="district_id" class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0d0d0d]">
                     <option value="">—</option>
                     @foreach($districts as $d)
                     <option value="{{ $d->id }}" @selected(old('district_id') == $d->id)>{{ $d->name_bn }}</option>
                     @endforeach
                 </select>
+                @error('district_id')<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ $message }}</p>@enderror
             </div>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
             <div>
-                <label class="block text-sm font-medium text-[#666] mb-1">পদবী</label>
-                <input type="text" name="designation" value="{{ old('designation') }}"
+                <label for="user-designation" class="block text-sm font-medium text-[#666] mb-1">পদবী</label>
+                <input type="text" id="user-designation" name="designation" value="{{ old('designation') }}"
                     class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">
+                @error('designation')<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ $message }}</p>@enderror
             </div>
             <div>
-                <label class="block text-sm font-medium text-[#666] mb-1">বিদ্যালয়ের নাম</label>
-                <input type="text" name="school_name" value="{{ old('school_name') }}"
+                <label for="user-school-name" class="block text-sm font-medium text-[#666] mb-1">বিদ্যালয়ের নাম</label>
+                <input type="text" id="user-school-name" name="school_name" value="{{ old('school_name') }}"
                     class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">
+                @error('school_name')<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ $message }}</p>@enderror
             </div>
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-[#666] mb-1">উপজেলা</label>
-            <input type="text" name="upazila" value="{{ old('upazila') }}"
+            <label for="user-upazila" class="block text-sm font-medium text-[#666] mb-1">উপজেলা</label>
+            <input type="text" id="user-upazila" name="upazila" value="{{ old('upazila') }}"
                 class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">
+            @error('upazila')<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ $message }}</p>@enderror
         </div>
 
         <div class="border-t border-[#e0e0e0] pt-4">
             <div class="flex items-center gap-6">
-                <label class="flex items-center gap-2 text-sm">
+                <label for="user-is-admin" class="flex items-center gap-2 text-sm">
                     <input type="hidden" name="is_admin" value="0">
-                    <input type="checkbox" name="is_admin" value="1" class="accent-[#E02020]">
+                    <input type="checkbox" id="user-is-admin" name="is_admin" value="1" class="accent-[#E02020]">
                     <span>অ্যাডমিন</span>
                 </label>
-                <label class="flex items-center gap-2 text-sm">
+                <label for="user-is-editor" class="flex items-center gap-2 text-sm">
                     <input type="hidden" name="is_editor" value="0">
-                    <input type="checkbox" name="is_editor" value="1" class="accent-blue-600">
+                    <input type="checkbox" id="user-is-editor" name="is_editor" value="1" class="accent-blue-600">
                     <span>এডিটর</span>
                 </label>
             </div>
@@ -76,14 +83,16 @@
         <div class="border-t border-[#e0e0e0] pt-4">
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-sm font-medium text-[#666] mb-1">পাসওয়ার্ড *</label>
-                    <input type="password" name="password" required
+                    <label for="user-password" class="block text-sm font-medium text-[#666] mb-1">পাসওয়ার্ড *</label>
+                    <input type="password" id="user-password" name="password" required
                         class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">
+                    @error('password')<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-[#666] mb-1">পাসওয়ার্ড নিশ্চিত করুন *</label>
-                    <input type="password" name="password_confirmation" required
+                    <label for="user-password-confirmation" class="block text-sm font-medium text-[#666] mb-1">পাসওয়ার্ড নিশ্চিত করুন *</label>
+                    <input type="password" id="user-password-confirmation" name="password_confirmation" required
                         class="w-full border border-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d]">
+                    @error('password_confirmation')<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ $message }}</p>@enderror
                 </div>
             </div>
         </div>

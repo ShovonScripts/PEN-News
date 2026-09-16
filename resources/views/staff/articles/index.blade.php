@@ -23,15 +23,24 @@
                 <td class="p-3 font-medium dark:text-white">{{ Str::limit($article->title_bn, 50) }}</td>
                 <td class="p-3 text-[#666] dark:text-[#999]">{{ $article->category?->name_bn }}</td>
                 <td class="p-3">
-                    <span class="text-xs px-2 py-0.5
-                        @if($article->status === 'published') bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400
-                        @elseif($article->status === 'submitted') bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400
-                        @elseif($article->status === 'scheduled') bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400
-                        @else bg-gray-100 dark:bg-gray-800 text-[#666] dark:text-[#999] @endif">
-                        {{ $article->status === 'published' ? 'প্রকাশিত' : ($article->status === 'submitted' ? 'পর্যালোচনায়' : ($article->status === 'scheduled' ? 'নির্ধারিত' : 'খসড়া')) }}
+                    @php
+                        $statusClasses = [
+                            'published' => 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400',
+                            'submitted' => 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400',
+                            'scheduled' => 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400',
+                            'draft' => 'bg-gray-100 dark:bg-gray-800 text-[#666] dark:text-[#999]',
+                            'archived' => 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400',
+                        ];
+                        $statusLabels = [
+                            'published' => 'প্রকাশিত', 'submitted' => 'পর্যালোচনায়',
+                            'scheduled' => 'নির্ধারিত', 'draft' => 'খসড়া', 'archived' => 'আর্কাইভ',
+                        ];
+                    @endphp
+                    <span class="text-xs px-2 py-0.5 {{ $statusClasses[$article->status] ?? $statusClasses['draft'] }}">
+                        {{ $statusLabels[$article->status] ?? $article->status }}
                     </span>
                 </td>
-                <td class="p-3 text-[#666] dark:text-[#999] text-xs">{{ $article->updated_at->format('d/m/Y') }}</td>
+                <td class="p-3 text-[#666] dark:text-[#999] text-xs">{{ bn_date_short($article->updated_at) }}</td>
                 <td class="p-3 text-right">
                     @if($article->status !== 'published' && $article->status !== 'submitted')
                     <a href="{{ route('staff.articles.edit', $article) }}" class="text-[#666] dark:text-[#999] hover:text-[#0d0d0d] dark:hover:text-white text-xs mr-3">এডিট</a>
@@ -46,7 +55,7 @@
             </tr>
             @empty
             <tr>
-                <td colspan="5" class="p-6 text-center text-sm text-[#999] dark:text-[#777]">কোনো আর্টিকেল নেই।</td>
+                <td colspan="5" class="p-6 text-center text-sm text-[#999] dark:text-[#9a9a9a]">কোনো আর্টিকেল নেই।</td>
             </tr>
             @endforelse
         </tbody>

@@ -2,7 +2,7 @@
 @section('title', 'প্রাইভেসি পলিসি')
 @section('meta_description', 'PEN News-এর প্রাইভেসি পলিসি — ব্যবহারকারীর তথ্য সংগ্রহ, সংরক্ষণ ও ব্যবহার সম্পর্কিত নীতিমালা।')
 @section('content')
-<div class="max-w-4xl mx-auto">
+<div class="max-w-4xl mx-auto px-4 py-6">
     <div class="mb-8">
         <h1 class="text-2xl md:text-3xl font-bold font-serif dark:text-white">প্রাইভেসি পলিসি</h1>
         <div class="w-12 h-1 bg-[#E02020] mt-3"></div>

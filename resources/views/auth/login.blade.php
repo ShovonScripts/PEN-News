@@ -18,32 +18,37 @@
             @endif
 
             @if ($errors->any())
-                <div class="bg-red-50 dark:bg-red-950/20 border-l-4 border-[#E02020] p-4 mb-6">
-                    <ul class="text-sm text-[#E02020] dark:text-red-400 space-y-1">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                <div class="alert-error mb-6" role="alert">
+                    @foreach ($errors->all() as $error)
+                        <p class="text-sm">{{ $error }}</p>
+                    @endforeach
                 </div>
             @endif
 
             <form method="POST" action="{{ route('login') }}" class="space-y-4">
                 @csrf
                 <div>
-                    <label class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">ইমেইল</label>
-                    <input type="email" name="email" value="{{ old('email') }}" required
+                    <label for="email" class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">ইমেইল</label>
+                    <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus
                         class="w-full border border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a] dark:text-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d] dark:focus:border-[#888] transition">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">পাসওয়ার্ড</label>
-                    <input type="password" name="password" required
-                        class="w-full border border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a] dark:text-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d] dark:focus:border-[#888] transition">
+                    <label for="password" class="block text-sm font-medium text-[#666] dark:text-[#999] mb-1">পাসওয়ার্ড</label>
+                    <div class="relative">
+                        <input type="password" id="password" name="password" required
+                            class="w-full border border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a] dark:text-[#e0e0e0] px-4 py-2.5 text-sm focus:outline-none focus:border-[#0d0d0d] dark:focus:border-[#888] transition pr-11">
+                        <button type="button" onclick="var p=document.getElementById('password');p.type=p.type==='password'?'text':'password';this.setAttribute('aria-pressed',p.type==='text');"
+                            class="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-[#999] hover:text-[#0d0d0d] dark:hover:text-white" aria-label="পাসওয়ার্ড দেখান" aria-pressed="false">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        </button>
+                    </div>
                 </div>
                 <div class="flex items-center justify-between">
-                    <label class="flex items-center gap-2 text-sm text-[#666] dark:text-[#999]">
-                        <input type="checkbox" name="remember" class="border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a]">
+                    <label for="remember" class="flex items-center gap-2 text-sm text-[#666] dark:text-[#999]">
+                        <input type="checkbox" id="remember" name="remember" @checked(old('remember')) class="border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a]">
                         মনে রাখুন
                     </label>
+                    <a href="{{ route('password.request') }}" class="text-sm text-[#E02020] hover:underline">পাসওয়ার্ড ভুলে গেছেন?</a>
                 </div>
                 <button type="submit"
                     class="w-full bg-[#0d0d0d] dark:bg-[#333] text-white py-3 font-medium hover:bg-black/80 dark:hover:bg-[#444] transition text-sm">

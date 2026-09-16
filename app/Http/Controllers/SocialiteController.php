@@ -23,6 +23,7 @@ class SocialiteController extends Controller
 
         if ($user) {
             Auth::login($user);
+
             return $this->redirectToDashboard($user);
         }
 
@@ -34,6 +35,7 @@ class SocialiteController extends Controller
                 'avatar' => $googleUser->avatar,
             ]);
             Auth::login($existingUser);
+
             return $this->redirectToDashboard($existingUser);
         }
 
@@ -47,6 +49,7 @@ class SocialiteController extends Controller
         ]);
 
         Auth::login($user);
+
         return $this->redirectToDashboard($user);
     }
 
@@ -55,6 +58,7 @@ class SocialiteController extends Controller
         if ($user->is_admin) {
             return redirect()->intended(route('admin.dashboard'));
         }
+
         return redirect()->intended(route('dashboard'));
     }
 }

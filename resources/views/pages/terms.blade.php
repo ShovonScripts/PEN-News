@@ -2,7 +2,7 @@
 @section('title', 'শর্তাবলী ও নিয়মাবলী')
 @section('meta_description', 'PEN News-এর শর্তাবলী ও নিয়মাবলী — ওয়েবসাইট ব্যবহারের নিয়ম ও শর্তাবলী সম্পর্কিত।')
 @section('content')
-<div class="max-w-4xl mx-auto">
+<div class="max-w-4xl mx-auto px-4 py-6">
     <div class="mb-8">
         <h1 class="text-2xl md:text-3xl font-bold font-serif dark:text-white">শর্তাবলী ও নিয়মাবলী</h1>
         <div class="w-12 h-1 bg-[#E02020] mt-3"></div>

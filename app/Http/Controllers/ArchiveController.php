@@ -17,7 +17,7 @@ class ArchiveController extends Controller
             ->pluck('year');
 
         $subcategories = [
-            'নিয়োগ', 'বেতন ও ভাতা', 'ছুটি', 'বদলি', 'পরীক্ষা', 'পাঠ্যক্রম'
+            'নিয়োগ', 'বেতন ও ভাতা', 'ছুটি', 'বদলি', 'পরীক্ষা', 'পাঠ্যক্রম',
         ];
 
         $query = ArchiveDocument::where('is_published', true);
@@ -33,7 +33,7 @@ class ArchiveController extends Controller
         if ($request->filled('q')) {
             $query->where(function ($q) use ($request) {
                 $q->where('title_bn', 'like', "%{$request->q}%")
-                  ->orWhere('title_en', 'like', "%{$request->q}%");
+                    ->orWhere('title_en', 'like', "%{$request->q}%");
             });
         }
 
