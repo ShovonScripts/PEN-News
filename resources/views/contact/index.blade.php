@@ -1,5 +1,7 @@
 @extends('layouts.app')
-@section('title', 'যোগাযোগ')
+@section('title', 'যোগাযোগ - ' . config('app.name'))
+@section('meta_description', 'PEN News এর সাথে যোগাযোগ করুন। আপনার মতামত, পরামর্শ বা প্রশ্ন আমাদের জানাতে পারেন।')
+@section('canonical', route('contact.index'))
 @section('content')
 <div class="max-w-4xl mx-auto px-4 py-6">
     <div class="mb-8">

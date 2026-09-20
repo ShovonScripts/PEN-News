@@ -2,12 +2,17 @@
 
 @section('title', ($article->meta_title ?? $article->title_bn) . ' - ' . config('app.name'))
 @section('meta_description', $article->meta_description ?? strip_tags(Str::limit($article->excerpt_bn ?? $article->body_bn, 160)))
+@section('canonical', $article->canonical_url ?: url()->current())
+@section('og_type', 'article')
 
 @php
     $comments = $article->comments()->whereNull('parent_id')->with(['user', 'replies.user'])->latest()->get();
-    $shareUrl = urlencode(url()->current());
-    $shareTitle = urlencode($article->title_bn);
+    $shareUrl = url()->current();
+    $shareTitle = $article->title_bn;
+    $ogImage = $article->og_image ? (str_starts_with($article->og_image, 'http') ? $article->og_image : Storage::disk('public')->url($article->og_image)) : ($article->featured_image_url ?? asset('favicon.ico'));
 @endphp
+
+@section('og_image', $ogImage)
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 py-6">
@@ -16,13 +21,13 @@
         <aside class="hidden lg:block lg:col-span-1">
             <div class="sticky top-28 flex flex-col items-center gap-3 glass p-2 rounded-full border border-[#e0e0e0] dark:border-[#333] shadow-sm pb-4">
                 <span class="text-[9px] font-bold uppercase tracking-widest text-[#999] dark:text-[#9a9a9a] [writing-mode:vertical-lr] mb-2">শেয়ার</span>
-                <a href="https://www.facebook.com/sharer/sharer.php?u={{ $shareUrl }}" target="_blank" class="w-9 h-9 bg-[#0d0d0d] dark:bg-[#333] text-white hover:bg-[#E02020] dark:hover:bg-[#E02020] flex items-center justify-center transition-colors rounded-full" title="ফেসবুকে শেয়ার" aria-label="ফেসবুকে শেয়ার করুন">
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($shareUrl) }}" target="_blank" class="w-9 h-9 bg-[#0d0d0d] dark:bg-[#333] text-white hover:bg-[#E02020] dark:hover:bg-[#E02020] flex items-center justify-center transition-colors rounded-full" title="ফেসবুকে শেয়ার" aria-label="ফেসবুকে শেয়ার করুন">
                     <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.77 7.46H14.5v-1.9c0-.9.6-1.1 1-1.1h3V.5h-4.33C10.24.5 9.35 3.24 9.35 5.47v1.99H7v3.52h2.35V23h5.15V11.01h3.49l.78-3.55z"/></svg>
                 </a>
-                <a href="https://twitter.com/intent/tweet?text={{ $shareTitle }}&url={{ $shareUrl }}" target="_blank" class="w-9 h-9 bg-[#0d0d0d] dark:bg-[#333] text-white hover:bg-[#E02020] dark:hover:bg-[#E02020] flex items-center justify-center transition-colors rounded-full" title="টুইটারে শেয়ার" aria-label="টুইটারে শেয়ার করুন">
+                <a href="https://twitter.com/intent/tweet?text={{ urlencode($shareTitle) }}&url={{ urlencode($shareUrl) }}" target="_blank" class="w-9 h-9 bg-[#0d0d0d] dark:bg-[#333] text-white hover:bg-[#E02020] dark:hover:bg-[#E02020] flex items-center justify-center transition-colors rounded-full" title="টুইটারে শেয়ার" aria-label="টুইটারে শেয়ার করুন">
                     <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.44 4.83c-.8.37-1.5.38-2.22.02.93-.56.98-.96 1.32-2.02-.88.52-1.86.9-2.9 1.1-.82-.88-2-1.43-3.3-1.43-2.5 0-4.55 2.04-4.55 4.54 0 .36.03.7.1 1.04-3.77-.2-7.12-2-9.36-4.75-.4.67-.6 1.45-.6 2.3 0 1.56.8 2.95 2 3.77-.74-.03-1.44-.23-2.05-.57v.06c0 2.2 1.56 4.03 3.64 4.44-.38.1-.77.16-1.18.16-.3 0-.58-.03-.86-.08.58 1.8 2.26 3.12 4.25 3.16C5.78 18.1 3.37 18.74 1 18.47c2 1.3 4.4 2.04 6.97 2.04 8.35 0 12.92-6.92 12.92-12.93 0-.2 0-.4-.02-.6.9-.63 1.96-1.22 2.56-2.14z"/></svg>
                 </a>
-                <a href="https://wa.me/?text={{ $shareUrl }}" target="_blank" class="w-9 h-9 bg-[#0d0d0d] dark:bg-[#333] text-white hover:bg-[#E02020] dark:hover:bg-[#E02020] flex items-center justify-center transition-colors rounded-full" title="হোয়াটসঅ্যাপে শেয়ার" aria-label="হোয়াটসঅ্যাপে শেয়ার করুন">
+                <a href="https://wa.me/?text={{ urlencode($shareUrl) }}" target="_blank" class="w-9 h-9 bg-[#0d0d0d] dark:bg-[#333] text-white hover:bg-[#E02020] dark:hover:bg-[#E02020] flex items-center justify-center transition-colors rounded-full" title="হোয়াটসঅ্যাপে শেয়ার" aria-label="হোয়াটসঅ্যাপে শেয়ার করুন">
                     <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.1 3.9C17.9 1.7 15 .5 12 .5 5.8.5.7 5.6.7 11.9c0 2 .5 3.9 1.5 5.6L.6 23.4l6-1.6c1.6.9 3.5 1.3 5.4 1.3 6.3 0 11.4-5.1 11.4-11.4-.1-2.8-1.2-5.7-3.3-7.8zM12 21.4c-1.7 0-3.3-.5-4.8-1.3l-.4-.2-3.5 1 .9-3.4-.2-.4c-.8-1.3-1.3-2.9-1.3-4.5 0-5.2 4.2-9.4 9.4-9.4 2.5 0 4.9 1 6.7 2.8 1.8 1.8 2.8 4.2 2.8 6.7-.1 5.2-4.3 9.4-9.5 9.4zm5.1-7.1c-.3-.1-1.7-.9-1.9-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.1-.2.2-.3.2-.6.1s-1.2-.5-2.3-1.4c-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6s.3-.3.4-.5c.2-.1.3-.3.4-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.7-1-2.3-.3-.6-.6-.5-.8-.6-.2-.1-.4-.1-.6-.1s-.5.1-.8.4c-.3.3-1 1-1 2.4s1 2.8 1.1 2.9c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.3-.3-.4-.6-.5z"/></svg>
                 </a>
                 <button onclick="(function(b){navigator.clipboard.writeText(window.location.href).then(function(){showToast('লিংক কপি হয়েছে!')}).catch(function(){showToast('কপি করা যায়নি')})})(this)" class="w-9 h-9 bg-[#0d0d0d] dark:bg-[#333] text-white hover:bg-[#E02020] dark:hover:bg-[#E02020] flex items-center justify-center transition-colors rounded-full" title="লিংক কপি" aria-label="লিংক কপি করুন">
@@ -261,19 +266,62 @@
 <script type="application/ld+json">
 {
   "@@context": "https://schema.org",
-  "@type": "NewsArticle",
-  "headline": "{{ $article->title_bn }}",
+  "@@type": "NewsArticle",
+  "headline": @json($article->title_bn),
+  "description": @json($article->meta_description ?? strip_tags(Str::limit($article->excerpt_bn ?? $article->body_bn, 160))),
   "image": [
-    "{{ $article->featured_image_url ?? url('/') }}"
+    "{{ $ogImage }}"
   ],
   "datePublished": "{{ $article->published_at?->toIso8601String() }}",
   "dateModified": "{{ $article->updated_at?->toIso8601String() }}",
   "author": [{
-      "@type": "Person",
-      "name": "{{ $article->staffs->isNotEmpty() ? $article->staffs->first()->name_bn : ($article->author?->name ?? 'PEN News') }}"
-  }]
+      "@@type": "Person",
+      "name": @json($article->staffs->isNotEmpty() ? $article->staffs->first()->name_bn : ($article->author?->name ?? 'PEN News'))
+  }],
+  "publisher": {
+      "@@type": "Organization",
+      "name": @json(config('app.name')),
+      "logo": {
+          "@@type": "ImageObject",
+          "url": "{{ asset('favicon.ico') }}"
+      }
+  },
+  "mainEntityOfPage": {
+      "@@type": "WebPage",
+      "@@id": "{{ url()->current() }}"
+  },
+  "inLanguage": "bn",
+  "articleBody": @json(strip_tags($article->body_bn))
 }
 </script>
+
+@if($article->category)
+<script type="application/ld+json">
+{
+  "@@context": "https://schema.org",
+  "@@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@@type": "ListItem",
+      "position": 1,
+      "name": "হোম",
+      "item": "{{ url('/') }}"
+    },
+    {
+      "@@type": "ListItem",
+      "position": 2,
+      "name": @json($article->category->name_bn),
+      "item": "{{ route('article.category', $article->category->slug) }}"
+    },
+    {
+      "@@type": "ListItem",
+      "position": 3,
+      "name": @json($article->title_bn)
+    }
+  ]
+}
+</script>
+@endif
 
 <div id="reading-progress"></div>
 <div id="lightbox" class="lightbox-overlay">

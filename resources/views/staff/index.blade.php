@@ -1,5 +1,7 @@
 @extends('layouts.app')
 @section('title', 'আমাদের টিম - ' . config('app.name'))
+@section('meta_description', 'PEN News এর সম্পাদকীয় টিম - সম্পাদক, প্রতিবেদক ও উপদেষ্টাদের সম্পর্কে জানুন।')
+@section('canonical', route('staff.index'))
 @section('content')
 <div class="max-w-5xl mx-auto px-4 py-10">
 

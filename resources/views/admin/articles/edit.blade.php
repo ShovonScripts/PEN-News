@@ -166,7 +166,7 @@
 <script>
 async function fetchSeoAnalysis() {
     try {
-        const res = await fetch('{{ route('admin.seo.article-analysis', $article) }}');
+        const res = await fetch('{{ parse_url(route('admin.seo.article-analysis', $article), PHP_URL_PATH) }}');
         const data = await res.json();
         const scoreEl = document.getElementById('seoScore');
         const checksEl = document.getElementById('seoChecks');

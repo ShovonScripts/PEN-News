@@ -1,6 +1,7 @@
 @extends('layouts.app')
-@section('title', 'শর্তাবলী ও নিয়মাবলী')
+@section('title', 'শর্তাবলী ও নিয়মাবলী - ' . config('app.name'))
 @section('meta_description', 'PEN News-এর শর্তাবলী ও নিয়মাবলী — ওয়েবসাইট ব্যবহারের নিয়ম ও শর্তাবলী সম্পর্কিত।')
+@section('canonical', route('pages.terms'))
 @section('content')
 <div class="max-w-4xl mx-auto px-4 py-6">
     <div class="mb-8">

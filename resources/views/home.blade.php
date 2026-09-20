@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
 @section('title', config('app.name') . ' — প্রাথমিক শিক্ষা নিউজ')
+@section('meta_description', 'PEN News - বাংলাদেশের প্রাথমিক শিক্ষা সংক্রান্ত সর্বশেষ সংবাদ, সার্কুলার, নোটিশ, পরীক্ষার ফলাফল ও শিক্ষক নিয়োগ আপডেট। প্রাথমিক শিক্ষা পরিদপ্তরের সকল সরকারি নোটিশ এক জায়গায়।')
+@section('canonical', url('/'))
+@section('og_type', 'website')
 
 @section('content')
 {{-- Breaking News Ticker --}}
@@ -464,4 +467,38 @@
 }
 .ticker-track:hover { animation-play-state: paused; }
 </style>
+
+<script type="application/ld+json">
+{
+  "@@context": "https://schema.org",
+  "@@type": "WebSite",
+  "name": @json(config('app.name')),
+  "url": "{{ url('/') }}",
+  "potentialAction": {
+      "@@type": "SearchAction",
+      "target": {
+          "@@type": "EntryPoint",
+          "urlTemplate": "{{ url('/search') }}?q={search_term_string}"
+      },
+      "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@@context": "https://schema.org",
+  "@@type": "Organization",
+  "name": @json(config('app.name')),
+  "url": "{{ url('/') }}",
+  "logo": "{{ asset('favicon.ico') }}",
+  "sameAs": [
+      @if(\App\Models\Setting::get('social_facebook'))"{{ \App\Models\Setting::get('social_facebook') }}",@endif
+      @if(\App\Models\Setting::get('social_youtube'))"{{ \App\Models\Setting::get('social_youtube') }}",@endif
+      @if(\App\Models\Setting::get('social_twitter'))"{{ \App\Models\Setting::get('social_twitter') }}",@endif
+      @if(\App\Models\Setting::get('social_linkedin'))"{{ \App\Models\Setting::get('social_linkedin') }}"@endif
+  ]
+}
+</script>
+
 @endsection

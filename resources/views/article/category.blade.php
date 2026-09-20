@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', $category->name_bn . ' - ' . config('app.name'))
+@section('meta_description', $category->description ?? ($category->name_bn . ' - ' . config('app.name') . ' এর সকল সংবাদ ও আপডেট।'))
+@section('canonical', route('article.category', $category->slug))
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 py-6">
@@ -60,4 +62,26 @@
     </div>
     @endif
 </div>
+
+<script type="application/ld+json">
+{
+  "@@context": "https://schema.org",
+  "@@type": "CollectionPage",
+  "name": @json($category->name_bn),
+  "description": @json($category->description ?? $category->name_bn . ' - ' . config('app.name') . ' এর সকল সংবাদ'),
+  "url": "{{ route('article.category', $category->slug) }}",
+  "mainEntity": {
+      "@@type": "ItemList",
+      "itemListElement": [
+          @foreach($articles->take(10) as $i => $art)
+          {
+              "@@type": "ListItem",
+              "position": {{ $i + 1 }},
+              "url": "{{ route('article.show', $art->slug) }}"
+          }{{ $loop->last ? '' : ',' }}
+          @endforeach
+      ]
+  }
+}
+</script>
 @endsection

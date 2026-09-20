@@ -2,13 +2,12 @@
 
 namespace Database\Seeders;
 
-use App\Models\Article;
 use App\Models\Category;
 use App\Models\District;
 use App\Models\Staff;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -17,9 +16,8 @@ class DatabaseSeeder extends Seeder
         $this->seedDistricts();
         $this->seedCategories();
         $this->seedStaff();
-        $this->seedArticles();
-        $this->call(VideoDemoSeeder::class);
-        $this->call(DemoDataSeeder::class);
+        $this->seedUsers();
+        $this->call(NewsSeeder::class);
     }
 
     private function seedDistricts(): void
@@ -101,22 +99,29 @@ class DatabaseSeeder extends Seeder
     private function seedCategories(): void
     {
         $categories = [
-            ['name_bn' => 'জাতীয় সংবাদ', 'name_en' => 'National News', 'slug' => 'national', 'order' => 1],
-            ['name_bn' => 'শিক্ষা নীতিমালা', 'name_en' => 'Education Policy', 'slug' => 'education-policy', 'order' => 2],
-            ['name_bn' => 'শিক্ষক অধিকার', 'name_en' => 'Teacher Rights', 'slug' => 'teacher-rights', 'order' => 3],
-            ['name_bn' => 'প্রশিক্ষণ', 'name_en' => 'Training', 'slug' => 'training', 'order' => 4],
-            ['name_bn' => 'পরীক্ষা ও ফলাফল', 'name_en' => 'Exam & Results', 'slug' => 'exam-results', 'order' => 5],
-            ['name_bn' => 'নিয়োগ ও বদলি', 'name_en' => 'Recruitment & Transfer', 'slug' => 'recruitment-transfer', 'order' => 6],
-            ['name_bn' => 'বিজ্ঞপ্তি ও সার্কুলার', 'name_en' => 'Notice & Circular', 'slug' => 'notice-circular', 'order' => 7],
-            ['name_bn' => 'আন্তর্জাতিক', 'name_en' => 'International', 'slug' => 'international', 'order' => 8],
-            ['name_bn' => 'মতামত', 'name_en' => 'Opinion', 'slug' => 'opinion', 'order' => 9],
+            ['name_bn' => 'জাতীয়', 'name_en' => 'National', 'slug' => 'national', 'order' => 1],
+            ['name_bn' => 'শিক্ষা প্রশাসন', 'name_en' => 'Education Administration', 'slug' => 'education-administration', 'order' => 2],
+            ['name_bn' => 'শিক্ষক', 'name_en' => 'Teachers', 'slug' => 'teachers', 'order' => 3],
+            ['name_bn' => 'শিক্ষার্থী', 'name_en' => 'Students', 'slug' => 'students', 'order' => 4],
+            ['name_bn' => 'বিদ্যালয়', 'name_en' => 'Schools', 'slug' => 'schools', 'order' => 5],
+            ['name_bn' => 'পাঠ্যক্রম', 'name_en' => 'Curriculum', 'slug' => 'curriculum', 'order' => 6],
+            ['name_bn' => 'পরীক্ষা', 'name_en' => 'Examinations', 'slug' => 'examinations', 'order' => 7],
+            ['name_bn' => 'শিক্ষা প্রকল্প', 'name_en' => 'Education Projects', 'slug' => 'education-projects', 'order' => 8],
+            ['name_bn' => 'জেলা', 'name_en' => 'District', 'slug' => 'district', 'order' => 9],
+            ['name_bn' => 'শিক্ষা অর্থনীতি', 'name_en' => 'Education Economy', 'slug' => 'education-economy', 'order' => 10],
+            ['name_bn' => 'প্রযুক্তি', 'name_en' => 'Technology', 'slug' => 'technology', 'order' => 11],
+            ['name_bn' => 'বিশেষ প্রতিবেদন', 'name_en' => 'Special Reports', 'slug' => 'special-reports', 'order' => 12],
+            ['name_bn' => 'সাক্ষাৎকার', 'name_en' => 'Interviews', 'slug' => 'interviews', 'order' => 13],
+            ['name_bn' => 'মতামত', 'name_en' => 'Opinion', 'slug' => 'opinion', 'order' => 14],
+            ['name_bn' => 'সাফল্য', 'name_en' => 'Success Stories', 'slug' => 'success-stories', 'order' => 15],
+            ['name_bn' => 'শিক্ষা বিশ্ব', 'name_en' => 'Global Education', 'slug' => 'global-education', 'order' => 16],
         ];
 
         foreach ($categories as $category) {
             Category::firstOrCreate(['slug' => $category['slug']], $category);
         }
 
-        $this->command->info('9 categories seeded successfully.');
+        $this->command->info('16 categories seeded successfully.');
     }
 
     private function seedStaff(): void
@@ -136,106 +141,48 @@ class DatabaseSeeder extends Seeder
             Staff::firstOrCreate(['email' => $s['email']], $s);
         }
 
-        $this->command->info('6 staff members seeded successfully.');
+        $this->command->info('8 staff members seeded successfully.');
     }
 
-    private function seedArticles(): void
+    private function seedUsers(): void
     {
-        $categories = Category::all();
-        $staff = Staff::all();
-
-        if ($categories->isEmpty() || $staff->isEmpty()) {
-            return;
-        }
-
-        $admin = User::where('is_admin', true)->first();
-
-        $articles = [
+        User::updateOrCreate(
+            ['email' => 'admin@penews.com'],
             [
-                'title_bn' => 'প্রাথমিক শিক্ষায় ডিজিটাল প্রযুক্তির ব্যবহার বাড়ছে',
-                'excerpt_bn' => 'দেশের প্রাথমিক বিদ্যালয়গুলোতে ডিজিটাল প্রযুক্তির ব্যবহার ক্রমশ বাড়ছে। সরকার ডিজিটাল শিক্ষা কার্যক্রম জোরদার করছে।',
-                'body_bn' => '<p>সরকারি প্রাথমিক বিদ্যালয়গুলোতে ডিজিটাল প্রযুক্তির ব্যবহার দিন দিন বেড়েই চলেছে। ইতিমধ্যে দেশের ৮০ শতাংশ প্রাথমিক বিদ্যালয়ে মাল্টিমিডিয়া ক্লাসরুম স্থাপন করা হয়েছে।</p><p>প্রাথমিক ও গণশিক্ষা মন্ত্রণালয় সূত্রে জানা গেছে, আগামী দুই বছরের মধ্যে শতভাগ বিদ্যালয়ে ডিজিটাল ক্লাসরুম স্থাপনের লক্ষ্য নির্ধারণ করা হয়েছে।</p><p>শিক্ষা বিশেষজ্ঞরা বলছেন, ডিজিটাল প্রযুক্তি শিক্ষার্থীদের শেখার আগ্রহ বাড়াতে এবং শিক্ষকদের পাঠদান সহজ করতে গুরুত্বপূর্ণ ভূমিকা রাখছে।</p>',
-                'category_id' => $categories->first()->id,
-                'staff_id' => $staff->first()->id,
-                'reading_time_minutes' => 3,
-                'is_featured' => true,
-                'is_editor_pick' => true,
-            ],
-            [
-                'title_bn' => 'শিক্ষক নিয়োগে নতুন নীতিমালা অনুমোদন',
-                'excerpt_bn' => 'সরকার শিক্ষক নিয়োগে নতুন নীতিমালা অনুমোদন করেছে। এতে স্বচ্ছতা ও জবাবদিহিতা নিশ্চিত হবে বলে আশা করা যাচ্ছে।',
-                'body_bn' => '<p>সরকার প্রাথমিক বিদ্যালয়ে শিক্ষক নিয়োগের নতুন নীতিমালা অনুমোদন করেছে। এই নীতিমালায় নিয়োগ প্রক্রিয়াকে আরও স্বচ্ছ ও জবাবদিহিমূলক করার পদক্ষেপ নেওয়া হয়েছে।</p><p>নতুন নীতিমালা অনুযায়ী, শিক্ষক নিয়োগে থাকবে লিখিত পরীক্ষা, মৌখিক পরীক্ষা ও শিক্ষকতা দক্ষতা মূল্যায়ন। প্রতিটি ধাপে প্রার্থীদের নম্বর সংরক্ষিত থাকবে।</p><p>শিক্ষক নেতারা নতুন নীতিমালাকে স্বাগত জানিয়েছেন এবং বলেছেন, এতে মেধাবী প্রার্থীরা শিক্ষকতা পেশায় আসতে আগ্রহী হবেন।</p>',
-                'category_id' => $categories->where('slug', 'recruitment-transfer')->first()?->id ?? $categories->first()->id,
-                'staff_id' => $staff->skip(1)->first()->id,
-                'reading_time_minutes' => 4,
-                'is_breaking' => true,
-                'is_editor_pick' => true,
-            ],
-            [
-                'title_bn' => 'প্রাথমিক শিক্ষা সমাপনী পরীক্ষার সময়সূচি প্রকাশ',
-                'excerpt_bn' => 'প্রাথমিক শিক্ষা সমাপনী পরীক্ষার সময়সূচি প্রকাশ করা হয়েছে। আগামী মাসে শুরু হবে এই পরীক্ষা।',
-                'body_bn' => '<p>প্রাথমিক ও গণশিক্ষা মন্ত্রণালয় প্রাথমিক শিক্ষা সমাপনী (পিইসি) পরীক্ষার সময়সূচি প্রকাশ করেছে। আগামী মাসে সারাদেশে একযোগে এই পরীক্ষা অনুষ্ঠিত হবে।</p><p>পরীক্ষা সুষ্ঠুভাবে সম্পাদনের জন্য ইতিমধ্যে প্রয়োজনীয় প্রস্তুতি নেওয়া হয়েছে। প্রতিটি উপজেলায় পরীক্ষা কেন্দ্র নির্ধারণ করা হয়েছে।</p><p>শিক্ষা মন্ত্রণালয়ের পক্ষ থেকে জানানো হয়েছে, এবারের পরীক্ষায় কোনো রকম অনিয়ম বরদাস্ত করা হবে না। কেন্দ্রগুলোতে সিসি ক্যামেরা বসানো হবে।</p>',
-                'category_id' => $categories->where('slug', 'exam-results')->first()?->id ?? $categories->first()->id,
-                'staff_id' => $staff->skip(2)->first()->id,
-                'reading_time_minutes' => 3,
-            ],
-            [
-                'title_bn' => 'শিক্ষার্থীদের মানসিক স্বাস্থ্য সুরক্ষায় নতুন উদ্যোগ',
-                'excerpt_bn' => 'প্রাথমিক বিদ্যালয়ের শিক্ষার্থীদের মানসিক স্বাস্থ্য সুরক্ষায় সরকার নতুন উদ্যোগ গ্রহণ করেছে।',
-                'body_bn' => '<p>প্রাথমিক বিদ্যালয়ের শিক্ষার্থীদের মানসিক স্বাস্থ্য সুরক্ষায় সরকার নতুন উদ্যোগ গ্রহণ করেছে। এই উদ্যোগের আওতায় প্রতিটি বিদ্যালয়ে একজন করে কাউন্সেলর নিয়োগ দেওয়া হবে।</p><p>শিক্ষা বিশেষজ্ঞরা বলছেন, শিক্ষার্থীদের মানসিক স্বাস্থ্যের প্রতি নজর দেওয়া অত্যন্ত জরুরি। বিশেষত কোভিড-১৯ মহামারির পর শিক্ষার্থীদের মধ্যে মানসিক চাপ বেড়েছে।</p><p>ইতিমধ্যে বেশ কিছু বিদ্যালয়ে পাইলট প্রকল্প হিসেবে কাউন্সেলিং সেবা চালু করা হয়েছে, যা সফল হয়েছে।</p>',
-                'category_id' => $categories->where('slug', 'national')->first()?->id ?? $categories->first()->id,
-                'staff_id' => $staff->skip(3)->first()->id,
-                'reading_time_minutes' => 3,
-            ],
-            [
-                'title_bn' => 'শিক্ষকদের বেতন কাঠামো পুনর্বিবেচনার দাবি',
-                'excerpt_bn' => 'প্রাথমিক শিক্ষকদের বেতন কাঠামো পুনর্বিবেচনার দাবি জানিয়েছেন শিক্ষক নেতারা। বর্তমান বেতনে জীবনযাপন কঠিন বলে জানান তারা।',
-                'body_bn' => '<p>সারাদেশের প্রাথমিক শিক্ষকরা তাদের বেতন কাঠামো পুনর্বিবেচনার দাবি জানিয়েছেন। বুধবার রাজধানীর একটি হোটেলে আয়োজিত সংবাদ সম্মেলনে শিক্ষক নেতারা এই দাবি জানান।</p><p>শিক্ষক নেতারা বলেছেন, বর্তমান বেতন কাঠামোতে একজন প্রাথমিক শিক্ষকের পক্ষে জীবনযাপন করা অত্যন্ত কঠিন। মূল্যস্ফীতি বিবেচনায় বেতন কাঠামো হালনাগাদ করা জরুরি।</p><p>তারা দ্রুত সময়ের মধ্যে শিক্ষকদের বেতন কাঠামো পুনর্বিবেচনার জন্য সরকারের প্রতি আহ্বান জানিয়েছেন।</p>',
-                'category_id' => $categories->where('slug', 'teacher-rights')->first()?->id ?? $categories->first()->id,
-                'staff_id' => $staff->skip(4)->first()->id,
-                'reading_time_minutes' => 4,
-                'is_featured' => true,
-            ],
-            [
-                'title_bn' => 'প্রাথমিক বিদ্যালয়ে নতুন পাঠ্যক্রম চালু',
-                'excerpt_bn' => 'আগামী শিক্ষাবর্ষ থেকে প্রাথমিক বিদ্যালয়ে নতুন পাঠ্যক্রম চালু হচ্ছে। এতে ব্যবহারিক শিক্ষার ওপর জোর দেওয়া হয়েছে।',
-                'body_bn' => '<p>আগামী শিক্ষাবর্ষ থেকে দেশের সব প্রাথমিক বিদ্যালয়ে নতুন পাঠ্যক্রম চালু করা হবে। এই পাঠ্যক্রমে ব্যবহারিক শিক্ষা ও দক্ষতা উন্নয়নের ওপর জোর দেওয়া হয়েছে।</p><p>জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড (এনসিটিবি) ইতিমধ্যে নতুন পাঠ্যক্রমের খসড়া চূড়ান্ত করেছে। বিশেষজ্ঞদের মতামত নিয়ে এতে কিছু পরিবর্তন আনা হয়েছে।</p><p>নতুন পাঠ্যক্রমে শিক্ষার্থীদের পড়া, লেখা, গণনা ও বিশ্লেষণ ক্ষমতা বিকাশের ওপর বিশেষ গুরুত্ব দেওয়া হয়েছে।</p>',
-                'category_id' => $categories->where('slug', 'education-policy')->first()?->id ?? $categories->first()->id,
-                'staff_id' => $staff->skip(5)->first()->id,
-                'reading_time_minutes' => 3,
-                'is_editor_pick' => true,
-            ],
-        ];
+                'name' => 'এডমিন',
+                'password' => Hash::make('admin123'),
+                'is_admin' => true,
+                'is_editor' => true,
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
+        $this->command->info('Admin: admin@penews.com / admin123');
 
-        foreach ($articles as $i => $data) {
-            $slug = Str::slug($data['title_bn']).'-'.($i + 1);
-            if (Article::where('slug', $slug)->exists()) {
-                continue;
-            }
-            $article = Article::create(array_merge($data, [
-                'slug' => $slug,
-                'status' => 'published',
-                'featured_image' => null,
-                'featured_image_caption' => null,
-                'photo_credit' => null,
-                'is_breaking' => $data['is_breaking'] ?? false,
-                'is_featured' => $data['is_featured'] ?? false,
-                'is_editor_pick' => $data['is_editor_pick'] ?? false,
-                'is_slider' => $i < 4,
-                'slider_order' => $i < 4 ? $i : 0,
-                'published_at' => now()->subHours($i * 4),
-                'author_id' => $admin?->id ?? 1,
-                'meta_title' => $data['title_bn'],
-                'meta_description' => $data['excerpt_bn'],
-                'focus_keywords' => 'প্রাথমিক শিক্ষা, শিক্ষক, বিদ্যালয়',
-                'indexable' => true,
-                'created_at' => now()->subDays($i + 1),
-                'updated_at' => now()->subHours($i * 4),
-            ]));
+        User::updateOrCreate(
+            ['email' => 'reporter@penews.com'],
+            [
+                'name' => 'রিপোর্টার',
+                'password' => Hash::make('reporter123'),
+                'is_admin' => false,
+                'is_editor' => true,
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
+        $this->command->info('Reporter: reporter@penews.com / reporter123');
 
-            $this->command->info("  Created article: {$data['title_bn']}");
-        }
-
-        $this->command->info(count($articles).' sample articles seeded successfully.');
+        User::updateOrCreate(
+            ['email' => 'user@penews.com'],
+            [
+                'name' => 'সাধারণ ইউজার',
+                'password' => Hash::make('user123'),
+                'is_admin' => false,
+                'is_editor' => false,
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
+        $this->command->info('User: user@penews.com / user123');
     }
 }

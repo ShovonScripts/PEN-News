@@ -12,7 +12,7 @@
                     @endif
                 </a>
                 <p class="text-white/45 text-sm leading-relaxed mt-4 max-w-xs">
-                    প্রাথমিক শিক্ষা নিউজ — বাংলাদেশের প্রাথমিক শিক্ষকদের জন্য বিশ্বস্ত সংবাদ ও সম্পদ।
+                    {!! \App\Models\Setting::get('footer_text', 'প্রাথমিক শিক্ষা নিউজ — বাংলাদেশের প্রাথমিক শিক্ষকদের জন্য বিশ্বস্ত সংবাদ ও সম্পদ।') !!}
                 </p>
                 <div class="flex items-center gap-3 mt-6">
                     @if($socialFacebook)
@@ -76,23 +76,31 @@
             <div class="md:col-span-3">
                 <h4 class="font-semibold text-sm text-white/80 mb-5 uppercase tracking-wider">যোগাযোগ</h4>
                 <ul class="space-y-4 text-sm">
+                    @php
+                        $contactEmail = \App\Models\Setting::get('contact_email', 'info@primaryeducationnetwork.com');
+                        $contactAddress = \App\Models\Setting::get('contact_address', 'ঢাকা, বাংলাদেশ');
+                    @endphp
+                    @if($contactEmail)
                     <li>
-                        <a href="mailto:info@primaryeducationnetwork.com" class="text-white/70 hover:text-white transition flex items-start gap-3">
+                        <a href="mailto:{{ $contactEmail }}" class="text-white/70 hover:text-white transition flex items-start gap-3">
                             <svg class="h-4 w-4 shrink-0 mt-0.5 text-white/30" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                            <span>info@primaryeducationnetwork.com</span>
+                            <span>{{ $contactEmail }}</span>
                         </a>
                     </li>
+                    @endif
+                    @if($contactAddress)
                     <li class="text-white/40 text-xs leading-relaxed flex items-start gap-3">
                         <svg class="h-4 w-4 shrink-0 mt-0.5 text-white/30" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        <span>ঢাকা, বাংলাদেশ</span>
+                        <span>{{ $contactAddress }}</span>
                     </li>
+                    @endif
                 </ul>
             </div>
         </div>
 
         {{-- Bottom Bar --}}
         <div class="border-t border-white/10 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p class="text-xs text-white/70">&copy; {{ date('Y') }} <a href="/" class="hover:text-white/60 transition">PEN News</a>. সর্বস্বত্ব সংরক্ষিত।</p>
+            <p class="text-xs text-white/70">{!! \App\Models\Setting::get('footer_copyright', '&copy; ' . date('Y') . ' <a href="/" class="hover:text-white/60 transition">PEN News</a>. সর্বস্বত্ব সংরক্ষিত।') !!}</p>
             <p class="text-xs text-white/70">
                 crafted by <a href="https://prodo.top" target="_blank" rel="noopener" class="hover:text-white/60 transition font-semibold">ProDo</a>
             </p>

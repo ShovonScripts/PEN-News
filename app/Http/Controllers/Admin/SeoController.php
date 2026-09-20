@@ -10,7 +10,7 @@ use App\Models\Setting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Response;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -131,14 +131,19 @@ class SeoController extends Controller
         }
 
         foreach ($articles as $article) {
+            $title = htmlspecialchars($article->title_bn, ENT_XML1, 'UTF-8');
             $xml .= '<url>';
             $xml .= '<loc>'.url('/news/'.$article->slug).'</loc>';
             $xml .= '<lastmod>'.($article->updated_at->toIso8601String()).'</lastmod>';
             $xml .= '<priority>0.9</priority>';
             $xml .= '<changefreq>daily</changefreq>';
             $xml .= '<news:news>';
+            $xml .= '<news:publication>';
+            $xml .= '<news:name>'.htmlspecialchars(config('app.name'), ENT_XML1, 'UTF-8').'</news:name>';
+            $xml .= '<news:language>bn</news:language>';
+            $xml .= '</news:publication>';
             $xml .= '<news:publication_date>'.$article->published_at->toIso8601String().'</news:publication_date>';
-            $xml .= '<news:title>'.strip_tags($article->title_bn).'</news:title>';
+            $xml .= '<news:title>'.$title.'</news:title>';
             $xml .= '</news:news>';
             $xml .= '</url>';
         }
@@ -150,7 +155,7 @@ class SeoController extends Controller
 
     public function robotsEditor(): View
     {
-        $robots = Setting::get('robots_txt', "User-agent: *\nAllow: /\n\nSitemap: ".url('/sitemap.xml'));
+        $robots = Setting::get('robots_txt', "User-agent: *\nDisallow: /admin/\nAllow: /\n\nSitemap: ".url('/sitemap.xml'));
 
         return view('admin.seo.robots', compact('robots'));
     }
@@ -165,7 +170,7 @@ class SeoController extends Controller
 
     public function showRobotsTxt(): Response
     {
-        $robots = Setting::get('robots_txt', "User-agent: *\nAllow: /\n\nSitemap: ".url('/sitemap.xml'));
+        $robots = Setting::get('robots_txt', "User-agent: *\nDisallow: /admin/\nAllow: /\n\nSitemap: ".url('/sitemap.xml'));
 
         return response($robots)->header('Content-Type', 'text/plain');
     }

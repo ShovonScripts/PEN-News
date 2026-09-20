@@ -27,7 +27,7 @@
 
         {{-- Upload pane --}}
         <div id="mpUploadPane" class="hidden flex-1 overflow-y-auto p-4">
-            <form id="mpUploadForm" method="POST" action="{{ route('admin.media.upload-from-editor') }}" enctype="multipart/form-data">
+            <form id="mpUploadForm" method="POST" action="{{ parse_url(route('admin.media.upload-from-editor'), PHP_URL_PATH) }}" enctype="multipart/form-data">
                 @csrf
                 <input type="file" id="mpFile" name="file" accept="image/*" required
                     class="block w-full text-sm text-[#666] dark:text-[#aaa] border border-[#e0e0e0] dark:border-[#444] dark:bg-[#222] p-2.5 file:mr-3 file:py-2 file:px-4 file:rounded-none file:border-0 file:text-sm file:font-medium file:bg-[#0d0d0d] file:text-white hover:file:bg-[#E02020] transition cursor-pointer mb-3">
@@ -93,7 +93,7 @@
         const params = new URLSearchParams({ page: String(page) });
         if (currentQuery) params.set('search', currentQuery);
         try {
-            const res = await fetch(`{{ route('admin.media.json') }}?${params.toString()}`, {
+            const res = await fetch(`{{ parse_url(route('admin.media.json'), PHP_URL_PATH) }}?${params.toString()}`, {
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             });
             const data = await res.json();

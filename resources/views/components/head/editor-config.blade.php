@@ -14,7 +14,7 @@ function uploadFeaturedImage(input) {
         reader.readAsDataURL(file);
     }
 
-    fetch('{{ route('admin.media.upload-from-editor') }}', {
+    fetch('{{ parse_url(route('admin.media.upload-from-editor'), PHP_URL_PATH) }}', {
         method: 'POST',
         body: fd,
         headers: { 'X-Requested-With': 'XMLHttpRequest' }

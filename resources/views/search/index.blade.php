@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'অনুসন্ধান - ' . config('app.name'))
+@section('title', 'অনুসন্ধান' . (request('q') ? ': ' . request('q') : '') . ' - ' . config('app.name'))
+@section('meta_description', 'PEN News তে অনুসন্ধান করুন - প্রাথমিক শিক্ষা সংক্রান্ত সংবাদ, সার্কুলার ও নোটিশ খুঁজুন।')
+@section('robots', 'noindex, follow')
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 py-6">

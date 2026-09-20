@@ -5,11 +5,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', config('app.name'))</title>
+    <meta name="description" content="@yield('meta_description', 'PEN News - বাংলাদেশের প্রাথমিক শিক্ষা সংক্রান্ত সর্বশেষ সংবাদ, সার্কুলার, নোটিশ ও আপডেট।')">
+    @hasSection('robots')
+    <meta name="robots" content="@yield('robots')">
+    @else
+    <meta name="robots" content="index, follow">
+    @endif
+    @hasSection('canonical')
+    <link rel="canonical" href="@yield('canonical')">
+    @endif
     <link rel="icon" type="image/x-icon" href="{{ \App\Models\Setting::get('site_favicon') ? Storage::url(\App\Models\Setting::get('site_favicon')) : asset('favicon.ico') }}">
     <link rel="apple-touch-icon" href="{{ \App\Models\Setting::get('site_favicon') ? Storage::url(\App\Models\Setting::get('site_favicon')) : asset('favicon.ico') }}">
-    @hasSection('meta_description')
-    <meta name="description" content="@yield('meta_description')">
+
+    {{-- Open Graph --}}
+    <meta property="og:site_name" content="{{ config('app.name') }}">
+    <meta property="og:locale" content="bn_BD">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:title" content="@yield('title', config('app.name'))">
+    <meta property="og:description" content="@yield('meta_description', 'PEN News - বাংলাদেশের প্রাথমিক শিক্ষা সংক্রান্ত সর্বশেষ সংবাদ, সার্কুলার, নোটিশ ও আপডেট।')">
+    <meta property="og:url" content="{{ url()->current() }}">
+    @hasSection('og_image')
+    <meta property="og:image" content="@yield('og_image')">
+    @else
+    <meta property="og:image" content="{{ asset('favicon.ico') }}">
     @endif
+
+    {{-- Twitter Card --}}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('title', config('app.name'))">
+    <meta name="twitter:description" content="@yield('meta_description', 'PEN News - বাংলাদেশের প্রাথমিক শিক্ষা সংক্রান্ত সর্বশেষ সংবাদ, সার্কুলার, নোটিশ ও আপডেট।')">
+    @hasSection('og_image')
+    <meta name="twitter:image" content="@yield('og_image')">
+    @endif
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
     <script>if(localStorage.getItem('darkMode')==='true'||(!localStorage.getItem('darkMode')&&window.matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');</script>
