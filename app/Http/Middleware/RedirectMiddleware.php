@@ -11,9 +11,14 @@ class RedirectMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->isMethod('GET') && ! $request->is('admin*') && ! $request->is('up') && ! $request->is('_debugbar*')) {
-            $path = '/'.ltrim($request->path(), '/');
+        // Normalize the path so this works whether the app is served from the
+        // domain root or a sub-directory (e.g. /ProDo/penews/public).
+        $path = '/'.ltrim($request->path(), '/');
+        $isAdmin = (bool) preg_match('#(^|/)admin($|/)#', $path);
+        $isHealth = $path === '/up' || str_ends_with($path, '/up');
+        $isDebugbar = str_contains($path, '_debugbar');
 
+        if ($request->isMethod('GET') && ! $isAdmin && ! $isHealth && ! $isDebugbar) {
             $redirect = Redirect::where('old_url', $path)
                 ->where('is_active', true)
                 ->first();

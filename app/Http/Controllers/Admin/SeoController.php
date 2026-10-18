@@ -30,12 +30,12 @@ class SeoController extends Controller
                 $q->whereNull('meta_title')->orWhere('meta_title', '');
             })
             ->orWhere(function ($q) {
-                $q->where('status', 'published')->whereRaw('LENGTH(meta_title) < 30');
+                $q->where('status', 'published')->whereRaw('CHAR_LENGTH(meta_title) < 30');
             })
             ->count();
         $shortDesc = Article::where('status', 'published')
             ->where(function ($q) {
-                $q->whereNull('meta_description')->orWhereRaw('LENGTH(meta_description) < 50');
+                $q->whereNull('meta_description')->orWhereRaw('CHAR_LENGTH(meta_description) < 50');
             })
             ->count();
         $redirects = Redirect::count();
@@ -77,10 +77,10 @@ class SeoController extends Controller
         }
         if ($request->filled('seo_issue')) {
             match ($request->seo_issue) {
-                'no_meta_title' => $query->whereNull('meta_title')->orWhere('meta_title', ''),
-                'no_meta_desc' => $query->whereNull('meta_description')->orWhere('meta_description', ''),
-                'no_og_image' => $query->whereNull('og_image')->orWhere('og_image', ''),
-                'no_keywords' => $query->whereNull('focus_keywords')->orWhere('focus_keywords', ''),
+                'no_meta_title' => $query->where(fn ($q) => $q->whereNull('meta_title')->orWhere('meta_title', '')),
+                'no_meta_desc' => $query->where(fn ($q) => $q->whereNull('meta_description')->orWhere('meta_description', '')),
+                'no_og_image' => $query->where(fn ($q) => $q->whereNull('og_image')->orWhere('og_image', '')),
+                'no_keywords' => $query->where(fn ($q) => $q->whereNull('focus_keywords')->orWhere('focus_keywords', '')),
                 default => null,
             };
         }
@@ -119,7 +119,7 @@ class SeoController extends Controller
 
     public function sitemap(): Response
     {
-        $articles = Article::where('status', 'published')->where('indexable', true)->latest('published_at')->get();
+        $articles = Article::where('status', 'published')->where('indexable', true)->latest('published_at')->cursor();
         $categories = Category::where('is_active', true)->get();
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>';
@@ -142,7 +142,7 @@ class SeoController extends Controller
             $xml .= '<news:name>'.htmlspecialchars(config('app.name'), ENT_XML1, 'UTF-8').'</news:name>';
             $xml .= '<news:language>bn</news:language>';
             $xml .= '</news:publication>';
-            $xml .= '<news:publication_date>'.$article->published_at->toIso8601String().'</news:publication_date>';
+            $xml .= '<news:publication_date>'.($article->published_at ?? $article->updated_at)->toIso8601String().'</news:publication_date>';
             $xml .= '<news:title>'.$title.'</news:title>';
             $xml .= '</news:news>';
             $xml .= '</url>';
@@ -184,13 +184,17 @@ class SeoController extends Controller
 
     public function redirectStore(Request $request): RedirectResponse
     {
+        $request->merge([
+            'old_url' => $this->normalizePath($request->input('old_url')),
+            'new_url' => $this->normalizeUrl($request->input('new_url')),
+        ]);
+
         $validated = $request->validate([
             'old_url' => 'required|string|max:500|unique:redirects',
             'new_url' => 'required|string|max:500',
             'status_code' => 'required|in:301,302',
         ]);
 
-        $validated['old_url'] = '/'.ltrim($validated['old_url'], '/');
         Redirect::create($validated);
 
         return redirect()->route('admin.seo.redirects')->with('success', 'রিডাইরেক্ট তৈরি করা হয়েছে!');
@@ -198,6 +202,11 @@ class SeoController extends Controller
 
     public function redirectUpdate(Request $request, Redirect $redirect): RedirectResponse
     {
+        $request->merge([
+            'old_url' => $this->normalizePath($request->input('old_url')),
+            'new_url' => $this->normalizeUrl($request->input('new_url')),
+        ]);
+
         $validated = $request->validate([
             'old_url' => 'required|string|max:500|unique:redirects,old_url,'.$redirect->id,
             'new_url' => 'required|string|max:500',
@@ -205,11 +214,29 @@ class SeoController extends Controller
             'is_active' => 'nullable|boolean',
         ]);
 
-        $validated['old_url'] = '/'.ltrim($validated['old_url'], '/');
         $validated['is_active'] = $request->boolean('is_active');
         $redirect->update($validated);
 
         return redirect()->route('admin.seo.redirects')->with('success', 'রিডাইরেক্ট আপডেট হয়েছে!');
+    }
+
+    private function normalizePath(?string $value): string
+    {
+        return '/'.ltrim((string) $value, '/');
+    }
+
+    /**
+     * Keep only same-origin paths or http(s) URLs so a stored redirect can
+     * never be abused as a javascript:/data: open-redirect.
+     */
+    private function normalizeUrl(?string $value): string
+    {
+        $value = trim((string) $value);
+        if (preg_match('#^https?://#i', $value)) {
+            return $value;
+        }
+
+        return $this->normalizePath($value);
     }
 
     public function redirectDestroy(Redirect $redirect): RedirectResponse
@@ -223,7 +250,7 @@ class SeoController extends Controller
     {
         $checks = [];
 
-        $titleLen = strlen($article->meta_title ?? $article->title_bn);
+        $titleLen = mb_strlen($article->meta_title ?? $article->title_bn);
         $checks[] = [
             'label' => 'Meta Title',
             'value' => $article->meta_title ?? $article->title_bn,
@@ -231,7 +258,7 @@ class SeoController extends Controller
             'message' => $titleLen < 30 ? 'খুব ছোট ('.$titleLen.' chars, 30-60 প্রয়োজন)' : ($titleLen > 60 ? 'খুব বড় ('.$titleLen.' chars, 30-60 প্রয়োজন)' : 'পারফেক্ট ('.$titleLen.' chars)'),
         ];
 
-        $descLen = strlen($article->meta_description ?? '');
+        $descLen = mb_strlen($article->meta_description ?? '');
         $checks[] = [
             'label' => 'Meta Description',
             'value' => $article->meta_description ?? '—',

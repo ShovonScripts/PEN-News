@@ -154,9 +154,15 @@ class AdController extends Controller
     public function click(Advertisement $ad, Request $request): RedirectResponse
     {
         $ad->increment('clicks');
-        $url = $request->query('url', '/');
 
-        return redirect($url);
+        // Only ever redirect to the ad's own configured link; never trust the
+        // `url` query parameter (open-redirect vector).
+        $link = $ad->link_url;
+        if (! $link || ! filter_var($link, FILTER_VALIDATE_URL) || ! preg_match('#^https?://#i', $link)) {
+            return redirect('/');
+        }
+
+        return redirect()->away($link);
     }
 
     public function impression(Advertisement $ad): Response

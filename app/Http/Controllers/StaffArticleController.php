@@ -98,6 +98,15 @@ class StaffArticleController extends Controller
             'action' => 'required|in:save,submit',
         ]);
 
+        $status = $validated['action'] === 'submit'
+            ? ArticleStatus::SUBMITTED->value
+            : ArticleStatus::DRAFT->value;
+
+        // Never let a reporter unpublish an already-live/archived article.
+        if (in_array($article->status, [ArticleStatus::PUBLISHED->value, ArticleStatus::ARCHIVED->value], true)) {
+            $status = $article->status;
+        }
+
         $article->update([
             'title_bn' => $validated['title_bn'],
             'category_id' => $validated['category_id'],
@@ -105,17 +114,16 @@ class StaffArticleController extends Controller
             'excerpt_bn' => $validated['excerpt_bn'] ?? null,
             'featured_image' => $validated['featured_image'] ?? null,
             'video_url' => $validated['video_url'] ?? null,
-            'status' => $validated['action'] === 'submit' ? ArticleStatus::SUBMITTED->value : ArticleStatus::DRAFT->value,
+            'status' => $status,
             'reading_time_minutes' => $this->articleService->calculateReadingTime($validated['body_bn']),
         ]);
 
-        if (! empty($validated['tags'])) {
+        if ($request->has('tags')) {
             $article->tags()->delete();
-            $tags = explode(',', $validated['tags']);
-            foreach ($tags as $tag) {
+            foreach (array_filter(array_map('trim', explode(',', $validated['tags'] ?? ''))) as $tag) {
                 ArticleTag::create([
                     'article_id' => $article->id,
-                    'tag' => trim($tag),
+                    'tag' => $tag,
                 ]);
             }
         }

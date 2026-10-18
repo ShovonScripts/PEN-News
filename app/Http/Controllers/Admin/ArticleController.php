@@ -30,7 +30,7 @@ class ArticleController extends Controller
             $query->where('status', $request->status);
         }
 
-        $articles = $query->latest()->paginate(20);
+        $articles = $query->latest()->paginate(20)->withQueryString();
 
         return view('admin.articles.index', compact('articles'));
     }
@@ -92,11 +92,10 @@ class ArticleController extends Controller
         }
 
         if (! empty($validated['tags'])) {
-            $tags = explode(',', $validated['tags']);
-            foreach ($tags as $tag) {
+            foreach (array_filter(array_map('trim', explode(',', $validated['tags']))) as $tag) {
                 ArticleTag::create([
                     'article_id' => $article->id,
-                    'tag' => trim($tag),
+                    'tag' => $tag,
                 ]);
             }
         }
@@ -163,13 +162,12 @@ class ArticleController extends Controller
             $article->save();
         }
 
-        if (! empty($validated['tags'])) {
+        if ($request->has('tags')) {
             $article->tags()->delete();
-            $tags = explode(',', $validated['tags']);
-            foreach ($tags as $tag) {
+            foreach (array_filter(array_map('trim', explode(',', $validated['tags'] ?? ''))) as $tag) {
                 ArticleTag::create([
                     'article_id' => $article->id,
-                    'tag' => trim($tag),
+                    'tag' => $tag,
                 ]);
             }
         }
@@ -227,7 +225,7 @@ class ArticleController extends Controller
         $path = $file->store('media/featured', 'public');
 
         return response()->json([
-            'url' => asset('storage/' . $path),
+            'url' => asset('storage/'.$path),
         ]);
     }
 }

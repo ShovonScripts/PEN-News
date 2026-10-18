@@ -105,7 +105,12 @@
                 btn.type = 'button';
                 btn.className = 'aspect-square border border-[#e0e0e0] dark:border-[#333] overflow-hidden hover:border-[#E02020] hover:ring-1 hover:ring-[#E02020] transition';
                 btn.title = item.name;
-                btn.innerHTML = `<img loading="lazy" src="${item.url}" alt="${item.alt_text || ''}" class="w-full h-full object-cover">`;
+                const img = document.createElement('img');
+                img.loading = 'lazy';
+                img.src = item.url;
+                img.alt = item.alt_text || '';
+                img.className = 'w-full h-full object-cover';
+                btn.appendChild(img);
                 btn.addEventListener('click', () => {
                     if (pickerCallback) pickerCallback(item.url, item);
                     close();

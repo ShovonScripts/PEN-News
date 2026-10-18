@@ -46,8 +46,8 @@ Route::get('/staff', [StaffController::class, 'index'])->name('staff.index');
 Route::get('/staff/{staff}/articles', [StaffController::class, 'articles'])->name('staff.articles');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'showRobotsTxt'])->name('robots.txt');
-Route::get('/ads/click/{ad}', [AdController::class, 'click'])->name('admin.ads.click');
-Route::get('/ads/impression/{ad}', [AdController::class, 'impression'])->name('admin.ads.impression');
+Route::get('/ads/click/{ad}', [AdController::class, 'click'])->middleware('throttle:60,1')->name('admin.ads.click');
+Route::get('/ads/impression/{ad}', [AdController::class, 'impression'])->middleware('throttle:120,1')->name('admin.ads.impression');
 
 Route::get('/contact', [ContactController::class, 'index'])->name('contact.index');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
@@ -109,7 +109,7 @@ Route::middleware('auth')->group(function () {
     })->middleware('throttle:6,1')->name('verification.send');
 });
 
-Route::middleware(['auth', 'admin'])->prefix('staff')->name('staff.')->group(function () {
+Route::middleware(['auth', 'editor'])->prefix('staff')->name('staff.')->group(function () {
     Route::get('/articles', [StaffArticleController::class, 'index'])->name('articles.index');
     Route::get('/articles/create', [StaffArticleController::class, 'create'])->name('articles.create');
     Route::post('/articles', [StaffArticleController::class, 'store'])->name('articles.store');
@@ -118,7 +118,7 @@ Route::middleware(['auth', 'admin'])->prefix('staff')->name('staff.')->group(fun
     Route::delete('/articles/{article}', [StaffArticleController::class, 'destroy'])->name('articles.destroy');
 });
 
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     Route::prefix('posts')->name('posts.')->group(function () {

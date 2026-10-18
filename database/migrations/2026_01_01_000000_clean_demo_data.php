@@ -10,7 +10,7 @@ return new class extends Migration
     {
         $tables = [
             'comments',
-            'article_tags',
+            'article_tag',
             'article_likes',
             'saved_articles',
             'archive_documents',

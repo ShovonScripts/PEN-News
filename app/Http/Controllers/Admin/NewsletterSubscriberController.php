@@ -32,7 +32,7 @@ class NewsletterSubscriberController extends Controller
             });
         }
 
-        $subscribers = $query->latest()->paginate(20);
+        $subscribers = $query->latest()->paginate(20)->withQueryString();
         $totalActive = NewsletterSubscriber::active()->count();
         $totalInactive = NewsletterSubscriber::where(function ($q) {
             $q->where('is_active', false)->orWhereNotNull('unsubscribed_at');

@@ -6,7 +6,12 @@
 @section('og_type', 'article')
 
 @php
-    $comments = $article->comments()->whereNull('parent_id')->with(['user', 'replies.user'])->latest()->get();
+    $comments = $article->comments()
+        ->whereNull('parent_id')
+        ->where('status', 'approved')
+        ->with(['user', 'replies' => fn ($q) => $q->where('status', 'approved')->with('user')])
+        ->latest()
+        ->get();
     $shareUrl = url()->current();
     $shareTitle = $article->title_bn;
     $ogImage = $article->og_image ? (str_starts_with($article->og_image, 'http') ? $article->og_image : Storage::disk('public')->url($article->og_image)) : ($article->featured_image_url ?? asset('favicon.ico'));

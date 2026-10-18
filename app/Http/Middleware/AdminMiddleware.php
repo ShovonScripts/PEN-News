@@ -15,6 +15,12 @@ class AdminMiddleware
             return redirect()->route('admin.login');
         }
 
+        if (! Auth::user()->is_active) {
+            Auth::logout();
+
+            return redirect()->route('admin.login')->withErrors(['email' => 'আপনার একাউন্ট নিষ্ক্রিয় করা হয়েছে।']);
+        }
+
         if (! Auth::user()->is_admin) {
             abort(403, 'Unauthorized access.');
         }

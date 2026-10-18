@@ -83,6 +83,14 @@ class UserController extends Controller
             return back()->with('error', 'আপনি নিজেকে অ্যাডমিন থেকে সরাতে পারবেন না!');
         }
 
+        // Never allow removing the last admin (demotion or deactivation).
+        if ($user->is_admin && ! $validated['is_admin'] && $this->isLastAdmin($user)) {
+            return back()->with('error', 'শেষ অ্যাডমিনের রোল পরিবর্তন করা যাবে না!');
+        }
+        if ($user->is_admin && ! $validated['is_active'] && $this->isLastActiveAdmin($user)) {
+            return back()->with('error', 'শেষ সক্রিয় অ্যাডমিনকে নিষ্ক্রিয় করা যাবে না!');
+        }
+
         $user->update($validated);
 
         return redirect()->route('admin.users.index')->with('success', 'ব্যবহারকারী আপডেট হয়েছে!');
@@ -128,6 +136,10 @@ class UserController extends Controller
             return back()->with('error', 'আপনি নিজের রোল পরিবর্তন করতে পারবেন না!');
         }
 
+        if ($request->role !== 'admin' && $user->is_admin && $this->isLastAdmin($user)) {
+            return back()->with('error', 'শেষ অ্যাডমিনের রোল পরিবর্তন করা যাবে না!');
+        }
+
         $user->update([
             'is_admin' => $request->role === 'admin',
             'is_editor' => in_array($request->role, ['admin', 'editor']),
@@ -142,6 +154,10 @@ class UserController extends Controller
     {
         if ($user->id === auth()->id()) {
             return back()->with('error', 'আপনি নিজেকে নিষ্ক্রিয় করতে পারবেন না!');
+        }
+
+        if ($user->is_active && $user->is_admin && $this->isLastActiveAdmin($user)) {
+            return back()->with('error', 'শেষ সক্রিয় অ্যাডমিনকে নিষ্ক্রিয় করা যাবে না!');
         }
 
         $user->update(['is_active' => ! $user->is_active]);
@@ -163,5 +179,18 @@ class UserController extends Controller
         $user->delete();
 
         return redirect()->route('admin.users.index')->with('success', 'ব্যবহারকারী ডিলিট করা হয়েছে!');
+    }
+
+    private function isLastAdmin(User $user): bool
+    {
+        return $user->is_admin
+            && User::where('is_admin', true)->where('id', '!=', $user->id)->doesntExist();
+    }
+
+    private function isLastActiveAdmin(User $user): bool
+    {
+        return $user->is_admin
+            && $user->is_active
+            && User::where('is_admin', true)->where('is_active', true)->where('id', '!=', $user->id)->doesntExist();
     }
 }

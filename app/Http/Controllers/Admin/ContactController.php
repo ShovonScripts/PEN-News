@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ContactReply;
 use App\Models\Contact;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 class ContactController extends Controller
@@ -49,8 +52,20 @@ class ContactController extends Controller
             'replied_at' => now(),
         ]);
 
+        try {
+            Mail::to($contact->email)->send(new ContactReply($contact));
+        } catch (\Throwable $e) {
+            Log::error('Contact reply email failed', [
+                'contact_id' => $contact->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return redirect()->route('admin.contacts.show', $contact)
+                ->with('error', 'রিপ্লাই সংরক্ষণ হয়েছে, কিন্তু ইমেইল পাঠানো যায়নি।');
+        }
+
         return redirect()->route('admin.contacts.show', $contact)
-            ->with('success', 'রিপ্লাই পাঠানো হয়েছে!');
+            ->with('success', 'রিপ্লাই ইমেইলে পাঠানো হয়েছে!');
     }
 
     public function destroy(Contact $contact): RedirectResponse

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -40,10 +41,13 @@ class CategoryController extends Controller
             'is_active' => 'nullable|boolean',
         ]);
 
-        $validated['slug'] = $validated['slug'] ?? Str::slug($validated['name_en']);
+        $validated['slug'] = ! empty($validated['slug'])
+            ? $validated['slug']
+            : $this->uniqueSlug($validated['name_en']);
         $validated['is_active'] = $request->boolean('is_active');
 
         Category::create($validated);
+        $this->forgetCache();
 
         return redirect()->route('admin.categories.index')
             ->with('success', 'বিভাগ তৈরি করা হয়েছে।');
@@ -70,6 +74,7 @@ class CategoryController extends Controller
 
         $validated['is_active'] = $request->boolean('is_active');
         $category->update($validated);
+        $this->forgetCache();
 
         return redirect()->route('admin.categories.index')
             ->with('success', 'বিভাগ আপডেট করা হয়েছে।');
@@ -84,8 +89,31 @@ class CategoryController extends Controller
             return back()->withErrors(['error' => 'এই বিভাগের উপ-বিভাগ আছে, প্রথমে সরান।']);
         }
         $category->delete();
+        $this->forgetCache();
 
         return redirect()->route('admin.categories.index')
             ->with('success', 'বিভাগ ডিলিট করা হয়েছে।');
+    }
+
+    private function uniqueSlug(string $nameEn): string
+    {
+        $base = Str::slug($nameEn);
+        if ($base === '') {
+            $base = 'category';
+        }
+        $slug = $base;
+        $i = 1;
+        while (Category::where('slug', $slug)->exists()) {
+            $slug = $base.'-'.$i++;
+        }
+
+        return $slug;
+    }
+
+    private function forgetCache(): void
+    {
+        Cache::forget('nav.categories');
+        Cache::forget('home_categories');
+        Cache::forget('admin.sidebar.counts');
     }
 }

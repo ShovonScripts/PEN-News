@@ -31,6 +31,13 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            if (! Auth::user()->is_active) {
+                Auth::logout();
+                $request->session()->invalidate();
+
+                return back()->withErrors(['email' => 'আপনার একাউন্ট নিষ্ক্রিয় করা হয়েছে।']);
+            }
+
             if (! Auth::user()->is_admin) {
                 Auth::logout();
                 $request->session()->invalidate();

@@ -8,11 +8,6 @@ use Illuminate\Support\Facades\Auth;
 
 class CommentController extends Controller
 {
-    public function __construct()
-    {
-        $this->middleware('auth');
-    }
-
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -26,8 +21,9 @@ class CommentController extends Controller
             'user_id' => Auth::id(),
             'body' => $validated['body'],
             'parent_id' => $validated['parent_id'] ?? null,
+            'status' => 'pending',
         ]);
 
-        return back()->with('success', 'আপনার মন্তব্য প্রকাশিত হয়েছে।');
+        return back()->with('success', 'আপনার মন্তব্য জমা হয়েছে। পর্যালোচনার পর তা প্রকাশ করা হবে।');
     }
 }
