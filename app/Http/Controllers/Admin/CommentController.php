@@ -27,7 +27,7 @@ class CommentController extends Controller
 
     public function reject(Comment $comment): RedirectResponse
     {
-        $comment->update(['status' => 'rejected']);
+        $comment->update(['status' => 'hidden']);
 
         return back()->with('success', 'মন্তব্য প্রত্যাখ্যান করা হয়েছে।');
     }

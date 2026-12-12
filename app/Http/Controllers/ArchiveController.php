@@ -37,7 +37,7 @@ class ArchiveController extends Controller
             });
         }
 
-        $documents = $query->latest()->paginate(20);
+        $documents = $query->latest()->paginate(20)->withQueryString();
 
         return view('archive.index', compact('documents', 'years', 'subcategories'));
     }

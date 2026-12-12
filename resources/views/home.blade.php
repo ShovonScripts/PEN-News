@@ -200,7 +200,7 @@
                 @endif
                 <div class="px-4 md:px-6 py-2.5 bg-[#0d0d0d] border-t border-white/10 flex flex-wrap items-center gap-3 text-xs text-white/50">
                     @if($leadStory->staffs->isNotEmpty())
-                    <span>@foreach($leadStory->staffs as $i => $s)@if($i>0), @endif<a href="{{ route('staff.articles', $s) }}" class="hover:text-[#E02020] transition font-semibold text-white/70">{{ $s->name_bn }}</a>@endforeach</span>
+                    <span>@foreach($leadStory->staffs as $i => $s)@if($i>0), @endif<span role="link" tabindex="0" onclick="event.preventDefault();event.stopPropagation();window.location='{{ route('staff.articles', $s) }}'" class="hover:text-[#E02020] transition font-semibold text-white/70 cursor-pointer">{{ $s->name_bn }}</span>@endforeach</span>
                     <span aria-hidden="true">•</span>
                     @endif
                     <span>{{ bn_date($leadStory->published_at) }}</span>
@@ -401,10 +401,12 @@
                     var form=e.target,btn=form.querySelector('button'),email=form.querySelector('input').value.trim(),msg=document.getElementById('newsletterMsg');
                     if(!email)return false;
                     btn.disabled=true;btn.textContent='...';
-                    fetch('{{ route("newsletter.subscribe") }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify({email:email})})
-                    .then(function(r){return r.json()}).then(function(d){
-                        msg.textContent=d.message;msg.className='text-xs mt-1.5 text-green-400';msg.classList.remove('hidden');
-                        form.querySelector('input').value='';
+                    fetch('{{ route("newsletter.subscribe") }}',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify({email:email})})
+                    .then(function(r){return r.json().then(function(d){return {ok:r.ok,data:d};});}).then(function(res){
+                        msg.textContent=res.data.message || (res.ok ? 'সাবস্ক্রাইব সফল হয়েছে!' : 'একটি সমস্যা হয়েছে।');
+                        msg.className='text-xs mt-1.5 '+(res.ok ? 'text-green-400' : 'text-red-400');
+                        msg.classList.remove('hidden');
+                        if(res.ok) form.querySelector('input').value='';
                         btn.disabled=false;btn.textContent='সাবস্ক্রাইব';
                         setTimeout(function(){msg.classList.add('hidden')},4000);
                     }).catch(function(){

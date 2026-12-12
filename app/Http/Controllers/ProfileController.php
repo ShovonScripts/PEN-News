@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
 use App\Models\District;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -15,12 +17,17 @@ class ProfileController extends Controller
             $q->where('status', 'published')->latest('published_at');
         }]);
 
-        $comments = $user->comments()->with('article')->latest()->paginate(10);
-        $likedArticles = $user->likedArticles()->paginate(10);
-        $savedArticles = \App\Models\Article::whereIn('id', $user->savedArticles()->pluck('article_id'))
+        $comments = $user->comments()->with('article')->latest()->paginate(10, ['*'], 'comments_page');
+        $likedArticles = $user->likedArticles()
             ->where('status', 'published')
+            ->with('category')
             ->latest('published_at')
-            ->paginate(10);
+            ->paginate(10, ['*'], 'liked_page');
+        $savedArticles = Article::whereIn('id', $user->savedArticles()->pluck('article_id'))
+            ->where('status', 'published')
+            ->with('category')
+            ->latest('published_at')
+            ->paginate(10, ['*'], 'saved_page');
 
         return view('profile.show', compact('user', 'comments', 'likedArticles', 'savedArticles'));
     }
@@ -39,7 +46,7 @@ class ProfileController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:20',
+            'phone' => 'nullable|string|max:20|unique:users,phone,'.$user->id,
             'country' => 'nullable|string|max:100',
             'birthday' => 'nullable|date',
             'gender' => 'nullable|string|in:পুরুষ,নারী,অন্যান্য',
@@ -59,7 +66,7 @@ class ProfileController extends Controller
             if ($oldAvatar
                 && (str_starts_with($oldAvatar, 'users/') || str_starts_with($oldAvatar, 'avatars/'))
                 && ! preg_match('#^(https?://|data:|//)#i', $oldAvatar)) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($oldAvatar);
+                Storage::disk('public')->delete($oldAvatar);
             }
         } else {
             unset($validated['avatar']);

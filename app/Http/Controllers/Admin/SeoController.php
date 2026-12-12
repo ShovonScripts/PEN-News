@@ -127,13 +127,15 @@ class SeoController extends Controller
         $xml .= '<url><loc>'.url('/').'</loc><priority>1.0</priority><changefreq>hourly</changefreq></url>';
 
         foreach ($categories as $cat) {
-            $xml .= '<url><loc>'.url('/category/'.$cat->slug).'</loc><priority>0.8</priority><changefreq>daily</changefreq></url>';
+            $catSlug = htmlspecialchars($cat->slug, ENT_XML1, 'UTF-8');
+            $xml .= '<url><loc>'.url('/category/'.$catSlug).'</loc><priority>0.8</priority><changefreq>daily</changefreq></url>';
         }
 
         foreach ($articles as $article) {
             $title = htmlspecialchars($article->title_bn, ENT_XML1, 'UTF-8');
+            $articleSlug = htmlspecialchars($article->slug, ENT_XML1, 'UTF-8');
             $xml .= '<url>';
-            $xml .= '<loc>'.url('/news/'.$article->slug).'</loc>';
+            $xml .= '<loc>'.url('/news/'.$articleSlug).'</loc>';
             $xml .= '<lastmod>'.($article->updated_at->toIso8601String()).'</lastmod>';
             $xml .= '<priority>0.9</priority>';
             $xml .= '<changefreq>daily</changefreq>';

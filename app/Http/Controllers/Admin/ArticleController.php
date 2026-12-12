@@ -154,13 +154,16 @@ class ArticleController extends Controller
             $validated['published_at'] = now()->addHour();
         }
 
+        $validated['is_breaking'] = $request->boolean('is_breaking');
+        $validated['is_featured'] = $request->boolean('is_featured');
+        $validated['is_editor_pick'] = $request->boolean('is_editor_pick');
+
         $article->update($validated);
 
-        if (isset($validated['staff_ids'])) {
-            $article->staffs()->sync($validated['staff_ids']);
-            $article->staff_id = ! empty($validated['staff_ids']) ? $validated['staff_ids'][0] : null;
-            $article->save();
-        }
+        $staffIds = $validated['staff_ids'] ?? [];
+        $article->staffs()->sync($staffIds);
+        $article->staff_id = ! empty($staffIds) ? $staffIds[0] : null;
+        $article->save();
 
         if ($request->has('tags')) {
             $article->tags()->delete();

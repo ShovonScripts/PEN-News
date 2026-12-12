@@ -5,15 +5,22 @@ namespace App\Http\Controllers;
 use App\Models\Comment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class CommentController extends Controller
 {
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'article_id' => 'required|exists:articles,id',
+            'article_id' => [
+                'required',
+                Rule::exists('articles', 'id')->where('status', 'published')->whereNull('deleted_at'),
+            ],
             'body' => 'required|string|max:2000',
-            'parent_id' => 'nullable|exists:comments,id',
+            'parent_id' => [
+                'nullable',
+                Rule::exists('comments', 'id')->where('article_id', $request->input('article_id')),
+            ],
         ]);
 
         Comment::create([

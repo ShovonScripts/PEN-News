@@ -24,14 +24,15 @@ class CreateAdminUser extends Command
             return 1;
         }
 
-        User::create([
+        $user = new User([
             'name' => $name,
             'email' => $email,
             'phone' => '00000000000',
             'password' => Hash::make($password),
-            'is_admin' => true,
-            'email_verified_at' => now(),
         ]);
+        $user->is_admin = true;
+        $user->email_verified_at = now();
+        $user->save();
 
         $this->info("Admin user {$email} created successfully.");
 

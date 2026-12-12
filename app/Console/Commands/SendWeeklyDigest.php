@@ -32,7 +32,10 @@ class SendWeeklyDigest extends Command
             return self::SUCCESS;
         }
 
-        $subscribers = NewsletterSubscriber::active()->cursor();
+        $subscribers = NewsletterSubscriber::active()
+            ->whereNotNull('email')
+            ->where('email', '!=', '')
+            ->cursor();
         $sent = $failed = 0;
 
         foreach ($subscribers as $subscriber) {

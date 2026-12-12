@@ -108,7 +108,7 @@
                                 <p class="text-sm text-[#666] dark:text-[#999] mt-1 leading-relaxed line-clamp-2">{{ Str::limit($article->excerpt_bn ?? strip_tags($article->body_bn), 150) }}</p>
                                 <p class="text-xs text-[#999] dark:text-[#9a9a9a] mt-2">
                                     @if($article->staffs->isNotEmpty())
-                                    <span>@foreach($article->staffs as $i => $s)@if($i>0), @endif<a href="{{ route('staff.articles', $s) }}" class="hover:text-[#E02020] transition">{{ $s->name_bn }}</a>@endforeach &nbsp;•&nbsp;</span>
+                                    <span>@foreach($article->staffs as $i => $s)@if($i>0), @endif<span role="link" tabindex="0" onclick="event.preventDefault();event.stopPropagation();window.location='{{ route('staff.articles', $s) }}'" class="hover:text-[#E02020] transition cursor-pointer">{{ $s->name_bn }}</span>@endforeach &nbsp;•&nbsp;</span>
                                     @endif
                                     {{ bn_age($article->published_at) }}
                                 </p>

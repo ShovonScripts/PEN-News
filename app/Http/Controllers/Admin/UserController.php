@@ -57,7 +57,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email,'.$user->id,
-            'phone' => 'nullable|string|max:20',
+            'phone' => 'nullable|string|max:20|unique:users,phone,'.$user->id,
             'district_id' => 'nullable|exists:districts,id',
             'designation' => 'nullable|string|max:255',
             'school_name' => 'nullable|string|max:255',
@@ -91,6 +91,12 @@ class UserController extends Controller
             return back()->with('error', 'শেষ সক্রিয় অ্যাডমিনকে নিষ্ক্রিয় করা যাবে না!');
         }
 
+        $user->forceFill([
+            'is_admin' => $validated['is_admin'],
+            'is_editor' => $validated['is_editor'],
+            'is_active' => $validated['is_active'],
+        ]);
+        unset($validated['is_admin'], $validated['is_editor'], $validated['is_active']);
         $user->update($validated);
 
         return redirect()->route('admin.users.index')->with('success', 'ব্যবহারকারী আপডেট হয়েছে!');
@@ -108,7 +114,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
-            'phone' => 'nullable|string|max:20',
+            'phone' => 'nullable|string|max:20|unique:users,phone',
             'district_id' => 'nullable|exists:districts,id',
             'designation' => 'nullable|string|max:255',
             'school_name' => 'nullable|string|max:255',
@@ -123,7 +129,17 @@ class UserController extends Controller
         $validated['is_active'] = true;
         $validated['password'] = Hash::make($request->password);
 
-        User::create($validated);
+        $isAdmin = $validated['is_admin'];
+        $isEditor = $validated['is_editor'];
+        $isActive = $validated['is_active'];
+        unset($validated['is_admin'], $validated['is_editor'], $validated['is_active']);
+
+        $user = new User($validated);
+        $user->forceFill([
+            'is_admin' => $isAdmin,
+            'is_editor' => $isEditor,
+            'is_active' => $isActive,
+        ])->save();
 
         return redirect()->route('admin.users.index')->with('success', 'নতুন ব্যবহারকারী তৈরি হয়েছে!');
     }
@@ -140,10 +156,10 @@ class UserController extends Controller
             return back()->with('error', 'শেষ অ্যাডমিনের রোল পরিবর্তন করা যাবে না!');
         }
 
-        $user->update([
+        $user->forceFill([
             'is_admin' => $request->role === 'admin',
             'is_editor' => in_array($request->role, ['admin', 'editor']),
-        ]);
+        ])->save();
 
         $roleLabels = ['admin' => 'অ্যাডমিন', 'editor' => 'এডিটর', 'user' => 'ব্যবহারকারী'];
 
@@ -160,7 +176,7 @@ class UserController extends Controller
             return back()->with('error', 'শেষ সক্রিয় অ্যাডমিনকে নিষ্ক্রিয় করা যাবে না!');
         }
 
-        $user->update(['is_active' => ! $user->is_active]);
+        $user->forceFill(['is_active' => ! $user->is_active])->save();
         $status = $user->is_active ? 'সক্রিয়' : 'নিষ্ক্রিয়';
 
         return back()->with('success', "{$user->name} কে {$status} করা হয়েছে!");

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable implements MustVerifyEmailContract
 {
@@ -22,7 +23,6 @@ class User extends Authenticatable implements MustVerifyEmailContract
         'district_id', 'upazila', 'school_name', 'designation',
         'country', 'birthday', 'gender',
         'avatar', 'password',
-        'is_admin', 'is_editor', 'is_active',
     ];
 
     protected $hidden = [
@@ -53,7 +53,7 @@ class User extends Authenticatable implements MustVerifyEmailContract
             return asset($this->avatar);
         }
 
-        return \Illuminate\Support\Facades\Storage::disk('public')->url($this->avatar);
+        return Storage::disk('public')->url($this->avatar);
     }
 
     public function district(): BelongsTo

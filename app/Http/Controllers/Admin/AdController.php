@@ -63,6 +63,7 @@ class AdController extends Controller
         }
 
         $validated['is_active'] = $request->boolean('is_active');
+        $validated['order'] = $validated['order'] ?? 0;
         unset($validated['image_file']);
         if ($request->hasFile('image_file')) {
             $validated['image_url'] = $request->file('image_file')->store('ads', 'public');
@@ -99,6 +100,7 @@ class AdController extends Controller
         ]);
 
         $validated['is_active'] = $request->boolean('is_active');
+        $validated['order'] = $validated['order'] ?? $ad->order ?? 0;
         unset($validated['image_file']);
         if ($request->hasFile('image_file')) {
             $this->deleteStoredImage($ad->image_url);

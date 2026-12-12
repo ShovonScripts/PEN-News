@@ -46,6 +46,7 @@ class StaffArticleController extends Controller
             'action' => 'required|in:save,submit',
         ]);
 
+        $validated['body_bn'] = $this->articleService->sanitizeHtml($validated['body_bn']);
         $validated['slug'] = $this->articleService->generateUniqueSlug($validated['title_bn']);
         $validated['author_id'] = Auth::id();
         $validated['status'] = $validated['action'] === 'submit'
@@ -56,11 +57,10 @@ class StaffArticleController extends Controller
         $article = Article::create($validated);
 
         if (! empty($validated['tags'])) {
-            $tags = explode(',', $validated['tags']);
-            foreach ($tags as $tag) {
+            foreach (array_filter(array_map('trim', explode(',', $validated['tags']))) as $tag) {
                 ArticleTag::create([
                     'article_id' => $article->id,
-                    'tag' => trim($tag),
+                    'tag' => $tag,
                 ]);
             }
         }
@@ -73,9 +73,7 @@ class StaffArticleController extends Controller
 
     public function edit(Article $article): View
     {
-        if ($article->author_id !== Auth::id()) {
-            abort(403);
-        }
+        $this->authorizeEditableArticle($article);
         $categories = Category::where('is_active', true)->orderBy('order')->get();
 
         return view('staff.articles.edit', compact('article', 'categories'));
@@ -83,9 +81,7 @@ class StaffArticleController extends Controller
 
     public function update(Request $request, Article $article): RedirectResponse
     {
-        if ($article->author_id !== Auth::id()) {
-            abort(403);
-        }
+        $this->authorizeEditableArticle($article);
 
         $validated = $request->validate([
             'title_bn' => 'required|string|max:255',
@@ -98,24 +94,20 @@ class StaffArticleController extends Controller
             'action' => 'required|in:save,submit',
         ]);
 
+        $sanitizedBody = $this->articleService->sanitizeHtml($validated['body_bn']);
         $status = $validated['action'] === 'submit'
             ? ArticleStatus::SUBMITTED->value
             : ArticleStatus::DRAFT->value;
 
-        // Never let a reporter unpublish an already-live/archived article.
-        if (in_array($article->status, [ArticleStatus::PUBLISHED->value, ArticleStatus::ARCHIVED->value], true)) {
-            $status = $article->status;
-        }
-
         $article->update([
             'title_bn' => $validated['title_bn'],
             'category_id' => $validated['category_id'],
-            'body_bn' => $validated['body_bn'],
+            'body_bn' => $sanitizedBody,
             'excerpt_bn' => $validated['excerpt_bn'] ?? null,
             'featured_image' => $validated['featured_image'] ?? null,
             'video_url' => $validated['video_url'] ?? null,
             'status' => $status,
-            'reading_time_minutes' => $this->articleService->calculateReadingTime($validated['body_bn']),
+            'reading_time_minutes' => $this->articleService->calculateReadingTime($sanitizedBody),
         ]);
 
         if ($request->has('tags')) {
@@ -137,11 +129,20 @@ class StaffArticleController extends Controller
 
     public function destroy(Article $article): RedirectResponse
     {
-        if ($article->author_id !== Auth::id()) {
-            abort(403);
-        }
+        $this->authorizeEditableArticle($article);
         $article->delete();
 
         return redirect()->route('staff.articles.index')->with('success', 'আর্টিকেল ডিলিট করা হয়েছে!');
+    }
+
+    private function authorizeEditableArticle(Article $article): void
+    {
+        if ($article->author_id !== Auth::id()) {
+            abort(403);
+        }
+
+        if (! Auth::user()->is_admin && in_array($article->status, [ArticleStatus::PUBLISHED->value, ArticleStatus::ARCHIVED->value], true)) {
+            abort(403, 'প্রকাশিত বা আর্কাইভ করা আর্টিকেল পরিবর্তন বা ডিলিট করা যাবে না।');
+        }
     }
 }

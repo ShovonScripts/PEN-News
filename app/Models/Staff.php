@@ -12,7 +12,7 @@ class Staff extends Model
 
     protected $fillable = [
         'name_bn', 'name_en', 'designation_bn', 'designation_en',
-        'staff_type', 'bio_bn', 'bio_en', 'photo', 'email', 'phone',
+        'staff_type', 'bio_bn', 'bio_en', 'photo', 'email', 'phone', 'location',
         'order', 'is_active',
     ];
 

@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ArchiveDocument;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -41,8 +43,16 @@ class ArchiveDocumentController extends Controller
 
         $validated = $this->resolveFile($request, $validated);
 
-        $slug = Str::slug($validated['title_bn']);
-        $validated['slug'] = $slug ?: 'doc-'.Str::random(8);
+        $validated['year'] = $validated['year'] ?? (int) date('Y');
+        $validated['subcategory'] = $validated['subcategory'] ?? '';
+
+        $baseSlug = Str::slug($validated['title_bn']) ?: 'doc-'.Str::random(8);
+        $slug = $baseSlug;
+        $counter = 1;
+        while (ArchiveDocument::where('slug', $slug)->exists()) {
+            $slug = $baseSlug.'-'.$counter++;
+        }
+        $validated['slug'] = $slug;
         $validated['uploaded_by'] = auth()->id();
 
         ArchiveDocument::create($validated);
@@ -73,6 +83,8 @@ class ArchiveDocumentController extends Controller
         ]);
 
         $validated = $this->resolveFile($request, $validated, $archiveDocument);
+        $validated['year'] = $validated['year'] ?? $archiveDocument->year ?? (int) date('Y');
+        $validated['subcategory'] = $validated['subcategory'] ?? $archiveDocument->subcategory ?? '';
 
         $archiveDocument->update($validated);
 
@@ -96,7 +108,7 @@ class ArchiveDocumentController extends Controller
         }
 
         if (empty($validated['file_path'])) {
-            throw \Illuminate\Http\Exceptions\HttpResponseException(
+            throw new HttpResponseException(
                 back()->withErrors(['file_path' => 'ফাইল আপলোড করুন অথবা ফাইল পাথ দিন।'])->withInput()
             );
         }
@@ -106,6 +118,10 @@ class ArchiveDocumentController extends Controller
 
     public function destroy(ArchiveDocument $archiveDocument): RedirectResponse
     {
+        if ($archiveDocument->file_path && ! preg_match('#^(https?://|/)#i', $archiveDocument->file_path)) {
+            Storage::disk('public')->delete($archiveDocument->file_path);
+        }
+
         $archiveDocument->delete();
 
         return redirect()->route('admin.archive.index')

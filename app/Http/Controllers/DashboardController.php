@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Article;
 use App\Models\ArticleTag;
 use App\Models\Category;
+use App\Services\ArticleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -77,6 +78,7 @@ class DashboardController extends Controller
         }
         $slug .= '-'.Str::random(4);
 
+        $validated['body_bn'] = app(ArticleService::class)->sanitizeHtml($validated['body_bn']);
         $validated['slug'] = $slug;
         $validated['author_id'] = Auth::id();
         $validated['status'] = 'submitted';
@@ -92,11 +94,10 @@ class DashboardController extends Controller
         $article = Article::create($validated);
 
         if (! empty($validated['tags'])) {
-            $tags = explode(',', $validated['tags']);
-            foreach ($tags as $tag) {
+            foreach (array_filter(array_map('trim', explode(',', $validated['tags']))) as $tag) {
                 ArticleTag::create([
                     'article_id' => $article->id,
-                    'tag' => trim($tag),
+                    'tag' => $tag,
                 ]);
             }
         }

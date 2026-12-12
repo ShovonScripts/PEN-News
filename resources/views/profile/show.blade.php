@@ -113,7 +113,11 @@
                                     <div class="flex items-center gap-2 mt-1.5">
                                         <span class="text-xs text-[#999] dark:text-[#9a9a9a]">{{ bn_age($comment->created_at) }}</span>
                                         <span class="text-[#ccc] dark:text-[#555]">|</span>
-                                        <a href="{{ route('article.show', $comment->article?->slug) }}" class="text-xs text-[#E02020] hover:text-red-700 transition">{{ $comment->article?->title_bn ?? '(অপসারিত)' }}</a>
+                                        @if($comment->article)
+                                        <a href="{{ route('article.show', $comment->article->slug) }}" class="text-xs text-[#E02020] hover:text-red-700 transition">{{ $comment->article->title_bn }}</a>
+                                        @else
+                                        <span class="text-xs text-[#999] dark:text-[#9a9a9a]">(অপসারিত)</span>
+                                        @endif
                                     </div>
                                 </div>
                                 @endforeach

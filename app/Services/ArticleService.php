@@ -46,4 +46,61 @@ class ArticleService
 
         return max(1, $minutes);
     }
+
+    /**
+     * Strip dangerous tags, event-handler attributes, and unsafe URI schemes
+     * from editor-submitted HTML while preserving standard formatting markup.
+     */
+    public function sanitizeHtml(string $html): string
+    {
+        if (trim($html) === '') {
+            return '';
+        }
+
+        $previous = libxml_use_internal_errors(true);
+        $dom = new \DOMDocument('1.0', 'UTF-8');
+        $dom->loadHTML('<?xml encoding="utf-8" ?><div id="__sanitize_root__">'.$html.'</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        $blockedTags = ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'textarea', 'select', 'svg', 'math', 'meta', 'link', 'base'];
+        foreach ($blockedTags as $tag) {
+            $nodes = $dom->getElementsByTagName($tag);
+            for ($i = $nodes->length - 1; $i >= 0; $i--) {
+                $node = $nodes->item($i);
+                $node?->parentNode?->removeChild($node);
+            }
+        }
+
+        $xpath = new \DOMXPath($dom);
+        foreach ($xpath->query('//@*') as $attr) {
+            $name = strtolower($attr->nodeName);
+            $value = trim($attr->nodeValue);
+
+            if (str_starts_with($name, 'on') || $name === 'srcdoc') {
+                $attr->ownerElement?->removeAttributeNode($attr);
+
+                continue;
+            }
+
+            if (in_array($name, ['href', 'src', 'action', 'formaction', 'poster'], true)) {
+                $normalized = preg_replace('/[\x00-\x20\x7f]+/', '', strtolower($value));
+                if (preg_match('/^(javascript|vbscript|data):/i', $normalized ?? '')) {
+                    $attr->ownerElement?->removeAttributeNode($attr);
+                }
+            }
+        }
+
+        $root = $dom->getElementById('__sanitize_root__');
+        if (! $root) {
+            return '';
+        }
+
+        $clean = '';
+        foreach ($root->childNodes as $child) {
+            $clean .= $dom->saveHTML($child);
+        }
+
+        return $clean;
+    }
 }

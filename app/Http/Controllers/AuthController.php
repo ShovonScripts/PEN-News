@@ -46,6 +46,8 @@ class AuthController extends Controller
 
         event(new Registered($user));
 
+        Auth::login($user);
+
         return redirect()->route('verification.notice')
             ->with('success', 'নিবন্ধন সফল! আপনার ইমেইলে ভেরিফিকেশন লিংক পাঠানো হয়েছে।');
     }

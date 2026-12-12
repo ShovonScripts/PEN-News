@@ -45,6 +45,7 @@ class CategoryController extends Controller
             ? $validated['slug']
             : $this->uniqueSlug($validated['name_en']);
         $validated['is_active'] = $request->boolean('is_active');
+        $validated['order'] = $validated['order'] ?? 0;
 
         Category::create($validated);
         $this->forgetCache();
@@ -73,6 +74,7 @@ class CategoryController extends Controller
         ]);
 
         $validated['is_active'] = $request->boolean('is_active');
+        $validated['order'] = $validated['order'] ?? $category->order ?? 0;
         $category->update($validated);
         $this->forgetCache();
 

@@ -40,6 +40,11 @@ document.addEventListener('DOMContentLoaded', function() {
             if (closeBtn) closeBtn.focus();
         }, 1000);
     }
+    // Close button click closes
+    var closeBtn = document.getElementById('popupAdClose');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closePopup);
+    }
     // Backdrop click closes
     el.addEventListener('click', function(e) {
         if (e.target === el) closePopup();

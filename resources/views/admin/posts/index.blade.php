@@ -206,7 +206,7 @@ function updateBulkBar() {
 function bulkAction(action) {
     const checked = document.querySelectorAll('.row-checkbox:checked');
     if (checked.length === 0) return;
-    if (action === 'delete' && !confirm('{{ $articles->count() }} টি পোস্ট ডিলিট করবেন?')) return;
+    if (action === 'delete' && !confirm(checked.length + ' টি পোস্ট ডিলিট করবেন?')) return;
     document.getElementById('bulkActionInput').value = action;
     const container = document.getElementById('bulkIds');
     container.innerHTML = '';

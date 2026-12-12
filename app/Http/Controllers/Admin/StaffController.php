@@ -40,6 +40,7 @@ class StaffController extends Controller
         ]);
 
         $validated['is_active'] = $request->boolean('is_active');
+        $validated['order'] = $validated['order'] ?? 0;
 
         Staff::create($validated);
 
@@ -70,6 +71,7 @@ class StaffController extends Controller
         ]);
 
         $validated['is_active'] = $request->boolean('is_active');
+        $validated['order'] = $validated['order'] ?? $staff->order ?? 0;
 
         $staff->update($validated);
 

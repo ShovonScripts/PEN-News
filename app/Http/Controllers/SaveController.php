@@ -11,6 +11,10 @@ class SaveController extends Controller
 {
     public function toggle(Request $request, Article $article): JsonResponse
     {
+        if ($article->status !== 'published') {
+            abort(404);
+        }
+
         $user = $request->user();
 
         $existing = SavedArticle::where('user_id', $user->id)
@@ -21,7 +25,7 @@ class SaveController extends Controller
             $existing->delete();
             $saved = false;
         } else {
-            SavedArticle::create([
+            SavedArticle::firstOrCreate([
                 'user_id' => $user->id,
                 'article_id' => $article->id,
             ]);

@@ -273,6 +273,13 @@
     </div>
     @endif
 
+    @if($tab !== 'ads' && $tab !== 'tools')
+    <div class="flex justify-end mt-6 max-w-2xl">
+        <button type="submit" class="btn-primary">সেটিংস সংরক্ষণ</button>
+    </div>
+    @endif
+</form>
+
     {{-- Tools --}}
     @if($tab === 'tools')
     <div class="max-w-2xl space-y-6" id="toolsTab">
@@ -363,11 +370,4 @@
     })();
     </script>
     @endif
-
-    @if($tab !== 'ads' && $tab !== 'tools')
-    <div class="flex justify-end mt-6 max-w-2xl">
-        <button type="submit" class="btn-primary">সেটিংস সংরক্ষণ</button>
-    </div>
-    @endif
-</form>
 @endsection

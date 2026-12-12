@@ -234,9 +234,13 @@
                     <div class="space-y-3">
                         @foreach($savedArticles as $saved)
                         <div class="pb-3 border-b border-[#e0e0e0] dark:border-[#333] last:border-0 last:pb-0">
+                            @if($saved->article)
                             <a href="{{ route('article.show', $saved->article->slug) }}"
                                 class="text-sm font-semibold hover:text-[#E02020] dark:hover:text-[#ff6b6b] transition-colors dark:text-[#e0e0e0]">{{ $saved->article->title_bn }}</a>
                             <p class="text-xs text-[#999] dark:text-[#9a9a9a] mt-0.5">{{ bn_age($saved->article->published_at) }}</p>
+                            @else
+                            <span class="text-sm font-semibold text-[#999] dark:text-[#9a9a9a]">(অপসারিত)</span>
+                            @endif
                         </div>
                         @endforeach
                     </div>
@@ -256,7 +260,11 @@
                             <div class="flex items-center gap-2 mt-1">
                                 <span class="text-xs text-[#999] dark:text-[#9a9a9a]">{{ bn_age($comment->created_at) }}</span>
                                 <span class="text-[#ccc] dark:text-[#555]">|</span>
-                                <a href="{{ route('article.show', $comment->article?->slug) }}" class="text-xs text-[#E02020] hover:text-red-700 transition">{{ $comment->article?->title_bn ?? '(অপসারিত)' }}</a>
+                                @if($comment->article)
+                                <a href="{{ route('article.show', $comment->article->slug) }}" class="text-xs text-[#E02020] hover:text-red-700 transition">{{ $comment->article->title_bn }}</a>
+                                @else
+                                <span class="text-xs text-[#999] dark:text-[#9a9a9a]">(অপসারিত)</span>
+                                @endif
                             </div>
                         </div>
                         @endforeach
