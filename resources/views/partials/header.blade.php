@@ -6,7 +6,7 @@
                 <button type="button" id="mobileMenuToggle" class="md:hidden text-white/70 hover:text-white transition p-2" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="mobileMenu">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
-                <a href="/" class="flex items-center gap-3">
+                <a wire:navigate href="/" class="flex items-center gap-3">
                     @if($siteLogo)
                         <img src="{{ Storage::url($siteLogo) }}" alt="{{ $siteNameBn }}" class="h-9 w-auto">
                     @else
@@ -32,15 +32,15 @@
                     <svg class="h-4 w-4" id="darkModeIcon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
                 </button>
                 @auth
-                    <a href="{{ route('profile.show') }}" class="text-white/70 hover:text-white text-sm transition px-2 py-1" title="প্রোফাইল" aria-label="প্রোফাইল">
+                    <a wire:navigate href="{{ route('profile.show') }}" class="text-white/70 hover:text-white text-sm transition px-2 py-1" title="প্রোফাইল" aria-label="প্রোফাইল">
                         <svg class="h-4 w-4 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                     </a>
-                    <a href="{{ route('dashboard') }}" class="text-white/70 hover:text-white text-sm transition px-2 py-1">ড্যাশবোর্ড</a>
+                    <a wire:navigate href="{{ route('dashboard') }}" class="text-white/70 hover:text-white text-sm transition px-2 py-1">ড্যাশবোর্ড</a>
                     @if(Auth::user()->is_admin)
                     <a href="{{ route('admin.dashboard') }}" class="bg-[#E02020] text-white text-xs font-semibold px-3 py-1.5 hover:bg-red-700 transition">এডমিন</a>
                     @endif
                 @else
-                    <a href="{{ route('login') }}" class="bg-[#E02020] text-white px-4 py-1.5 text-sm font-medium hover:bg-red-700 transition">লগইন</a>
+                    <a wire:navigate href="{{ route('login') }}" class="bg-[#E02020] text-white px-4 py-1.5 text-sm font-medium hover:bg-red-700 transition">লগইন</a>
                 @endauth
             </div>
         </div>
@@ -50,10 +50,10 @@
     @if(isset($navCategories) && $navCategories->isNotEmpty())
     <div class="glass border-b border-[#e0e0e0] dark:border-[#333] shadow-sm">
         <div class="max-w-7xl mx-auto px-4 flex items-center h-12">
-            <a href="/" class="shrink-0 text-sm font-bold uppercase tracking-wider text-[#E02020] hover:text-red-700 transition px-3 py-2 border-r border-[#e0e0e0] dark:border-[#333]">সব</a>
+            <a wire:navigate href="/" class="shrink-0 text-sm font-bold uppercase tracking-wider text-[#E02020] hover:text-red-700 transition px-3 py-2 border-r border-[#e0e0e0] dark:border-[#333]">সব</a>
             <div id="topicNavInner" class="flex items-center gap-0 ml-2 min-w-0 flex-1 overflow-x-auto md:overflow-hidden scrollbar-none">
                 @foreach($navCategories as $cat)
-                <a href="{{ route('article.category', $cat->slug) }}"
+                <a wire:navigate href="{{ route('article.category', $cat->slug) }}"
                     data-active="{{ (request()->routeIs('article.category') && request()->route('slug') === $cat->slug) ? 1 : 0 }}"
                     class="shrink-0 text-sm font-medium text-[#666] dark:text-[#aaa] hover:text-[#0d0d0d] dark:hover:text-white transition px-3 py-2 whitespace-nowrap @if(request()->routeIs('article.category') && request()->route('slug') === $cat->slug) text-[#E02020] dark:text-[#ff6b6b] font-semibold @endif">
                     {{ $cat->name_bn }}
@@ -94,7 +94,7 @@
                 <div class="pt-4 mt-4 border-t border-[#e0e0e0] dark:border-[#333]">
                     <p class="px-4 text-[10px] font-bold uppercase tracking-wider text-[#999] dark:text-[#9a9a9a] mb-2">বিষয়</p>
                     @foreach($navCategories as $cat)
-                    <a href="{{ route('article.category', $cat->slug) }}"
+                    <a wire:navigate href="{{ route('article.category', $cat->slug) }}"
                         class="block px-4 py-2 text-sm font-medium text-[#666] dark:text-[#aaa] hover:bg-[#f5f5f5] dark:hover:bg-[#2a2a2a] hover:text-[#0d0d0d] dark:hover:text-white rounded transition">
                         {{ $cat->name_bn }}
                     </a>
@@ -124,130 +124,159 @@
 
 <script>
 (function() {
-    // Dark mode toggle
-    var toggle = document.getElementById('darkModeToggle');
-    var icon = document.getElementById('darkModeIcon');
-    function updateIcon() {
-        if (document.documentElement.classList.contains('dark')) {
-            icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>';
-        } else {
-            icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>';
-        }
-    }
-    updateIcon();
-    if (toggle) {
-        toggle.addEventListener('click', function() {
-            document.documentElement.classList.toggle('dark');
-            localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
-            updateIcon();
-        });
-    }
-
-    // Mobile menu
-    var openBtn = document.getElementById('mobileMenuToggle');
-    var closeBtn = document.getElementById('mobileMenuClose');
-    var overlay = document.getElementById('mobileMenuOverlay');
-    var menu = document.getElementById('mobileMenu');
-    var panel = document.getElementById('mobileMenuPanel');
-    if (openBtn && menu) {
-        function focusables() {
-            return menu.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])');
-        }
-        function openMobile() {
-            menu.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-            openBtn.setAttribute('aria-expanded', 'true');
-            if (closeBtn) closeBtn.focus();
-            document.addEventListener('keydown', onMenuKey);
-        }
-        function closeMobile() {
-            menu.classList.add('hidden');
-            document.body.style.overflow = '';
-            openBtn.setAttribute('aria-expanded', 'false');
-            document.removeEventListener('keydown', onMenuKey);
-            openBtn.focus();
-        }
-        function onMenuKey(e) {
-            if (e.key === 'Escape') { closeMobile(); return; }
-            if (e.key !== 'Tab') return;
-            var f = focusables();
-            if (!f.length) return;
-            var first = f[0], last = f[f.length - 1];
-            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-        }
-        openBtn.addEventListener('click', openMobile);
-        if (closeBtn) closeBtn.addEventListener('click', closeMobile);
-        if (overlay) overlay.addEventListener('click', closeMobile);
-    }
-
-    // Topic nav: overflow into "আরও" dropdown (desktop only)
-    var topicInner = document.getElementById('topicNavInner');
-    var moreWrap = document.getElementById('topicNavMore');
-    var moreBtn = document.getElementById('topicNavMoreBtn');
-    var moreList = document.getElementById('topicNavMoreList');
-    if (topicInner && moreWrap && moreBtn && moreList) {
-        var master = Array.prototype.slice.call(topicInner.querySelectorAll('a'));
-
-        function closeMore() {
-            moreList.classList.add('hidden');
-            moreBtn.setAttribute('aria-expanded', 'false');
-        }
-        function layoutTopics() {
-            // Restore full list first
-            moreList.innerHTML = '';
-            master.forEach(function(a) { topicInner.appendChild(a); });
-            closeMore();
-
-            if (window.innerWidth < 768) {
-                moreWrap.classList.add('hidden');
-                return;
+    function initHeader() {
+        // Dark mode toggle
+        var toggle = document.getElementById('darkModeToggle');
+        var icon = document.getElementById('darkModeIcon');
+        function updateIcon() {
+            if (!icon) return;
+            if (document.documentElement.classList.contains('dark')) {
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>';
+            } else {
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>';
             }
-            var available = topicInner.clientWidth;
-            if (!available) return;
-            // Items that don't fit move into the "আরও" dropdown; reserve its width
-            var moreW = Math.max(moreWrap.offsetWidth, 70);
-            var total = 0;
-            master.forEach(function(a) { total += a.offsetWidth; });
-            var overflow = [];
-            if (total > available) {
-                var used = 0;
-                for (var i = 0; i < master.length; i++) {
-                    if (used + master[i].offsetWidth > available - moreW) {
-                        overflow = master.slice(i);
-                        break;
-                    }
-                    used += master[i].offsetWidth;
-                }
-                if (!overflow.length) overflow = master.slice(-1);
-            }
-            if (!overflow.length) { moreWrap.classList.add('hidden'); return; }
-            if (!overflow.length) { moreWrap.classList.add('hidden'); return; }
-            overflow.forEach(function(a) {
-                topicInner.removeChild(a);
-                a.classList.add('block', 'px-4', 'py-2', 'hover:bg-[#f5f5f5]', 'dark:hover:bg-[#2a2a2a]');
-                moreList.appendChild(a);
+        }
+        updateIcon();
+        if (toggle && toggle.dataset.bound !== '1') {
+            toggle.dataset.bound = '1';
+            toggle.addEventListener('click', function() {
+                document.documentElement.classList.toggle('dark');
+                localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
+                updateIcon();
             });
-            moreWrap.classList.remove('hidden');
-            if (moreList.querySelector('[data-active="1"]')) moreBtn.classList.add('text-[#E02020]', 'dark:text-[#ff6b6b]', 'font-semibold');
         }
-        moreBtn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            var opening = moreList.classList.contains('hidden');
-            moreList.classList.toggle('hidden');
-            moreBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+
+        // Mobile menu
+        var openBtn = document.getElementById('mobileMenuToggle');
+        var closeBtn = document.getElementById('mobileMenuClose');
+        var overlay = document.getElementById('mobileMenuOverlay');
+        var menu = document.getElementById('mobileMenu');
+        if (openBtn && menu && openBtn.dataset.bound !== '1') {
+            openBtn.dataset.bound = '1';
+            function focusables() {
+                return menu.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            }
+            function openMobile() {
+                menu.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                openBtn.setAttribute('aria-expanded', 'true');
+                if (closeBtn) closeBtn.focus();
+                document.addEventListener('keydown', onMenuKey);
+            }
+            function closeMobile() {
+                menu.classList.add('hidden');
+                document.body.style.overflow = '';
+                openBtn.setAttribute('aria-expanded', 'false');
+                document.removeEventListener('keydown', onMenuKey);
+            }
+            function onMenuKey(e) {
+                if (e.key === 'Escape') { closeMobile(); openBtn.focus(); return; }
+                if (e.key !== 'Tab') return;
+                var f = focusables();
+                if (!f.length) return;
+                var first = f[0], last = f[f.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            }
+            openBtn.addEventListener('click', openMobile);
+            if (closeBtn) closeBtn.addEventListener('click', function() { closeMobile(); openBtn.focus(); });
+            if (overlay) overlay.addEventListener('click', closeMobile);
+            window.__closePenMobileMenu = closeMobile;
+        }
+
+        // Topic nav: overflow into "আরও" dropdown (desktop only)
+        var topicInner = document.getElementById('topicNavInner');
+        var moreWrap = document.getElementById('topicNavMore');
+        var moreBtn = document.getElementById('topicNavMoreBtn');
+        var moreList = document.getElementById('topicNavMoreList');
+        if (topicInner && moreWrap && moreBtn && moreList) {
+            var master = Array.prototype.slice.call(topicInner.querySelectorAll('a'));
+
+            function closeMore() {
+                moreList.classList.add('hidden');
+                moreBtn.setAttribute('aria-expanded', 'false');
+            }
+            function layoutTopics() {
+                moreList.innerHTML = '';
+                master.forEach(function(a) { topicInner.appendChild(a); });
+                closeMore();
+
+                if (window.innerWidth < 768) {
+                    moreWrap.classList.add('hidden');
+                    return;
+                }
+                var available = topicInner.clientWidth;
+                if (!available) return;
+                var moreW = Math.max(moreWrap.offsetWidth, 70);
+                var total = 0;
+                master.forEach(function(a) { total += a.offsetWidth; });
+                var overflow = [];
+                if (total > available) {
+                    var used = 0;
+                    for (var i = 0; i < master.length; i++) {
+                        if (used + master[i].offsetWidth > available - moreW) {
+                            overflow = master.slice(i);
+                            break;
+                        }
+                        used += master[i].offsetWidth;
+                    }
+                    if (!overflow.length) overflow = master.slice(-1);
+                }
+                if (!overflow.length) { moreWrap.classList.add('hidden'); return; }
+                overflow.forEach(function(a) {
+                    topicInner.removeChild(a);
+                    a.classList.add('block', 'px-4', 'py-2', 'hover:bg-[#f5f5f5]', 'dark:hover:bg-[#2a2a2a]');
+                    moreList.appendChild(a);
+                });
+                moreWrap.classList.remove('hidden');
+                if (moreList.querySelector('[data-active="1"]')) moreBtn.classList.add('text-[#E02020]', 'dark:text-[#ff6b6b]', 'font-semibold');
+            }
+            if (moreBtn.dataset.bound !== '1') {
+                moreBtn.dataset.bound = '1';
+                moreBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    var opening = moreList.classList.contains('hidden');
+                    moreList.classList.toggle('hidden');
+                    moreBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+                });
+                if (!window.__topicDocListenersBound) {
+                    window.__topicDocListenersBound = true;
+                    document.addEventListener('click', function(e) {
+                        var mw = document.getElementById('topicNavMore');
+                        var ml = document.getElementById('topicNavMoreList');
+                        var mb = document.getElementById('topicNavMoreBtn');
+                        if (mw && ml && mb && !mw.contains(e.target)) {
+                            ml.classList.add('hidden');
+                            mb.setAttribute('aria-expanded', 'false');
+                        }
+                    });
+                    document.addEventListener('keydown', function(e) {
+                        if (e.key === 'Escape') {
+                            var ml = document.getElementById('topicNavMoreList');
+                            var mb = document.getElementById('topicNavMoreBtn');
+                            if (ml && mb) {
+                                ml.classList.add('hidden');
+                                mb.setAttribute('aria-expanded', 'false');
+                            }
+                        }
+                    });
+                }
+                window.addEventListener('resize', function() {
+                    clearTimeout(window.__topicLayoutT);
+                    window.__topicLayoutT = setTimeout(layoutTopics, 100);
+                });
+            }
+            layoutTopics();
+        }
+    }
+
+    initHeader();
+    if (!window.__penHeaderNavBound) {
+        window.__penHeaderNavBound = true;
+        document.addEventListener('livewire:navigating', function() {
+            if (window.__closePenMobileMenu) window.__closePenMobileMenu();
         });
-        document.addEventListener('click', function(e) {
-            if (!moreWrap.contains(e.target)) closeMore();
-        });
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') closeMore();
-        });
-        window.addEventListener('resize', function() {
-            clearTimeout(window.__topicLayoutT);
-            window.__topicLayoutT = setTimeout(layoutTopics, 100);
-        });
-        layoutTopics();
+        document.addEventListener('livewire:navigated', initHeader);
     }
 })();
 </script>

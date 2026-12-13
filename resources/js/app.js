@@ -1,14 +1,17 @@
 import './bootstrap';
 import './custom-editor';
 
-import Alpine from 'alpinejs';
-window.Alpine = Alpine;
-Alpine.start();
+// Re-apply dark mode class immediately on Livewire SPA navigation
+document.addEventListener('livewire:navigated', function() {
+    var m = localStorage.getItem('darkMode');
+    var shouldDark = m === 'true' || (!m && window.matchMedia('(prefers-color-scheme:dark)').matches);
+    document.documentElement.classList.toggle('dark', shouldDark);
+});
 
 // Scroll reveal
-document.addEventListener('DOMContentLoaded', function() {
+function initScrollReveal() {
     if (!window.IntersectionObserver) return;
-    var revealEls = document.querySelectorAll('.reveal');
+    var revealEls = document.querySelectorAll('.reveal:not(.visible)');
     if (!revealEls.length) return;
     var observer = new IntersectionObserver(function(entries) {
         entries.forEach(function(entry) {
@@ -19,27 +22,35 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }, { threshold: 0.15 });
     revealEls.forEach(function(el) { observer.observe(el); });
-});
+}
 
 // Scroll-to-top FAB
-document.addEventListener('DOMContentLoaded', function() {
+function initScrollTop() {
     var btn = document.getElementById('scrollTop');
-    if (!btn) return;
-    window.addEventListener('scroll', function() {
-        btn.classList.toggle('opacity-0', window.scrollY < 400);
-        btn.classList.toggle('pointer-events-none', window.scrollY < 400);
-    }, { passive: true });
+    if (!btn || btn.dataset.bound === '1') return;
+    btn.dataset.bound = '1';
+    if (!window.__scrollTopListenerBound) {
+        window.__scrollTopListenerBound = true;
+        window.addEventListener('scroll', function() {
+            var b = document.getElementById('scrollTop');
+            if (!b) return;
+            b.classList.toggle('opacity-0', window.scrollY < 400);
+            b.classList.toggle('pointer-events-none', window.scrollY < 400);
+        }, { passive: true });
+    }
     btn.addEventListener('click', function() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
-});
+}
 
 // Article save (bookmark) toggle
-document.addEventListener('DOMContentLoaded', function() {
+function initSaveButtons() {
     var saveBtns = document.querySelectorAll('.btn-save[data-save]');
     if (!saveBtns.length) return;
 
     saveBtns.forEach(function(btn) {
+        if (btn.dataset.saveBound === '1') return;
+        btn.dataset.saveBound = '1';
         if (btn.dataset.saved === '1') {
             btn.classList.add('is-saved');
             btn.innerHTML = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>';
@@ -53,6 +64,7 @@ document.addEventListener('DOMContentLoaded', function() {
             window.axios.post('/profile/save/' + btn.dataset.save)
                 .then(function(res) {
                     var saved = res.data.saved;
+                    btn.dataset.saved = saved ? '1' : '0';
                     btn.classList.toggle('is-saved', saved);
                     btn.innerHTML = saved
                         ? '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>'
@@ -70,12 +82,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 .finally(function() { btn.classList.remove('is-busy'); });
         });
     });
-});
+}
 
 // Double-submit guard: disable submit buttons once a write form is sent
-document.addEventListener('DOMContentLoaded', function() {
+function initDoubleSubmitGuard() {
     document.querySelectorAll('form[method="POST" i]').forEach(function(form) {
+        if (form.dataset.guardBound === '1') return;
+        form.dataset.guardBound = '1';
         form.addEventListener('submit', function() {
+            // Skip Livewire-handled forms
+            if (form.hasAttribute('wire:submit') || form.hasAttribute('wire:submit.prevent')) return;
             // Skip forms that failed client-side validation
             if (form.checkValidity && !form.checkValidity()) return;
             var btns = form.querySelectorAll('button[type="submit"], input[type="submit"], button:not([type])');
@@ -105,7 +121,17 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     });
-});
+}
+
+function initPenApp() {
+    initScrollReveal();
+    initScrollTop();
+    initSaveButtons();
+    initDoubleSubmitGuard();
+}
+
+document.addEventListener('DOMContentLoaded', initPenApp);
+document.addEventListener('livewire:navigated', initPenApp);
 
 // Lightweight toast
 function showToast(message) {
@@ -117,3 +143,8 @@ function showToast(message) {
     setTimeout(function() { toast.remove(); }, 2200);
 }
 window.showToast = showToast;
+window.addEventListener('pen:toast', function(e) {
+    if (e.detail && e.detail.message) {
+        showToast(e.detail.message);
+    }
+});

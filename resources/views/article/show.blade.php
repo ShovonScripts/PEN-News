@@ -48,10 +48,10 @@
         <article class="lg:col-span-8 xl:col-span-7">
             {{-- Breadcrumb --}}
             <nav class="text-xs text-[#999] dark:text-[#9a9a9a] mb-4 flex items-center gap-2" aria-label="Breadcrumb">
-                <a href="/" class="hover:text-[#0d0d0d] dark:hover:text-white transition">হোম</a>
+                <a wire:navigate href="/" class="hover:text-[#0d0d0d] dark:hover:text-white transition">হোম</a>
                 <span>/</span>
                 @if($article->category)
-                <a href="{{ route('article.category', $article->category->slug) }}" class="hover:text-[#0d0d0d] dark:hover:text-white transition">{{ $article->category->name_bn }}</a>
+                <a wire:navigate href="{{ route('article.category', $article->category->slug) }}" class="hover:text-[#0d0d0d] dark:hover:text-white transition">{{ $article->category->name_bn }}</a>
                 @endif
             </nav>
 
@@ -137,10 +137,13 @@
             @if($article->tags->isNotEmpty())
             <div class="flex flex-wrap gap-2 mt-8 pt-5 border-t border-[#e0e0e0] dark:border-[#333]">
                 @foreach($article->tags as $tag)
-                <a href="{{ route('search.index', ['q' => $tag->tag]) }}" class="text-xs bg-[#f5f5f5] dark:bg-[#2a2a2a] text-[#666] dark:text-[#aaa] hover:bg-[#E02020] hover:text-white dark:hover:bg-[#E02020] dark:hover:text-white px-3 py-1.5 leading-none transition inline-block">#{{ $tag->tag }}</a>
+                <a wire:navigate href="{{ route('search.index', ['q' => $tag->tag]) }}" class="text-xs bg-[#f5f5f5] dark:bg-[#2a2a2a] text-[#666] dark:text-[#aaa] hover:bg-[#E02020] hover:text-white dark:hover:bg-[#E02020] dark:hover:text-white px-3 py-1.5 leading-none transition inline-block">#{{ $tag->tag }}</a>
                 @endforeach
             </div>
             @endif
+
+            {{-- Live Like & Save --}}
+            <livewire:article-engagement :article="$article" />
 
             {{-- Mobile Share --}}
             <div class="flex items-center gap-2 mt-8 pt-5 border-t border-[#e0e0e0] dark:border-[#333] lg:hidden no-print">
@@ -166,80 +169,7 @@
 <section class="max-w-7xl mx-auto px-4 mt-12 no-print" id="comments">
     <div class="lg:grid lg:grid-cols-12 lg:gap-8">
         <div class="lg:col-span-8 xl:col-span-7 lg:col-start-2">
-            <div class="section-rule">
-                <h2 class="section-label">মন্তব্য</h2>
-
-                @auth
-                <form method="POST" action="{{ route('comments.store') }}" class="mb-8" id="comment-form">
-                    @csrf
-                    <input type="hidden" name="article_id" value="{{ $article->id }}">
-                    <input type="hidden" name="parent_id" value="" id="comment-parent-id">
-                    <div id="reply-to-bar" class="hidden items-center justify-between gap-2 mb-2 bg-[#f5f5f5] dark:bg-[#1e1e1e] border border-[#e0e0e0] dark:border-[#333] px-3 py-2 text-xs text-[#666] dark:text-[#aaa]">
-                        <span>উত্তর দিচ্ছেন: <strong class="text-[#0d0d0d] dark:text-white font-semibold" id="reply-to-name"></strong></span>
-                        <button type="button" id="reply-cancel" class="text-[#E02020] hover:underline font-semibold cursor-pointer">× বাতিল</button>
-                    </div>
-                    <textarea name="body" rows="3" required placeholder="আপনার মন্তব্য লিখুন..."
-                        class="w-full border border-[#e0e0e0] dark:border-[#444] dark:bg-[#2a2a2a] dark:text-[#e0e0e0] px-4 py-3 text-sm focus:outline-none focus:border-[#0d0d0d] dark:focus:border-[#888]"></textarea>
-                    <button type="submit" class="mt-3 bg-[#0d0d0d] dark:bg-[#333] text-white px-6 py-2.5 text-sm font-medium hover:bg-black/80 dark:hover:bg-[#444] transition">
-                        মন্তব্য করুন
-                    </button>
-                </form>
-                @else
-                <div class="bg-[#f5f5f5] dark:bg-[#1e1e1e] border border-[#e0e0e0] dark:border-[#333] p-5 text-center mb-8">
-                    <p class="text-sm text-[#666] dark:text-[#999]">মন্তব্য করতে <a href="{{ route('login') }}" class="text-[#E02020] hover:underline font-medium">লগইন</a> করুন।</p>
-                </div>
-                @endauth
-
-                <div class="space-y-0">
-                    @forelse($comments as $comment)
-                    <div class="py-5 {{ !$loop->last ? 'border-b border-[#e0e0e0] dark:border-[#333]' : '' }}">
-                        <div class="flex items-center gap-3 mb-1.5">
-                            <div class="w-8 h-8 bg-[#0d0d0d] dark:bg-[#333] text-white text-xs font-bold flex items-center justify-center rounded-full shrink-0">
-                                {{ strtoupper(substr($comment->user?->name ?? '?', 0, 1)) }}
-                            </div>
-                            <div>
-                                <span class="text-sm font-semibold">{{ $comment->user?->name }}</span>
-                                <span class="text-xs text-[#999] dark:text-[#9a9a9a] ml-2">{{ bn_age($comment->created_at) }}</span>
-                            </div>
-                        </div>
-                        <p class="text-sm leading-relaxed text-[#333] dark:text-[#ccc] pl-11">{{ $comment->body }}</p>
-                        @auth
-                        <div class="pl-11 mt-2">
-                            <button type="button" class="comment-reply-btn text-xs font-medium text-[#E02020] hover:underline"
-                                data-comment-id="{{ $comment->id }}"
-                                data-author-name="{{ $comment->user?->name ?? 'ব্যক্তি' }}">উত্তর দিন</button>
-                        </div>
-                        @endauth
-                        @if($comment->replies->isNotEmpty())
-                        <div class="mt-4 ml-6 md:ml-10 border-l-2 border-[#e0e0e0] dark:border-[#333] pl-4 space-y-4">
-                            @foreach($comment->replies as $reply)
-                            <div>
-                                <div class="flex items-center gap-3 mb-1.5">
-                                    <div class="w-7 h-7 bg-[#0d0d0d] dark:bg-[#333] text-white text-[10px] font-bold flex items-center justify-center rounded-full shrink-0">
-                                        {{ strtoupper(substr($reply->user?->name ?? '?', 0, 1)) }}
-                                    </div>
-                                    <div>
-                                        <span class="text-sm font-semibold">{{ $reply->user?->name }}</span>
-                                        <span class="text-xs text-[#999] dark:text-[#9a9a9a] ml-2">{{ bn_age($reply->created_at) }}</span>
-                                    </div>
-                                </div>
-                                <p class="text-sm leading-relaxed text-[#333] dark:text-[#ccc] pl-10">{{ $reply->body }}</p>
-                            </div>
-                            @endforeach
-                        </div>
-                        @endif
-                    </div>
-                    @empty
-                    <div class="py-12 text-center flex flex-col items-center justify-center">
-                        <svg class="h-16 w-16 text-[#e0e0e0] dark:text-[#333] mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
-                        </svg>
-                        <p class="text-[15px] font-semibold text-[#666] dark:text-[#aaa]">এখনো কোনো মন্তব্য নেই</p>
-                        <p class="text-xs text-[#999] dark:text-[#9a9a9a] mt-1">প্রথম মন্তব্য করে আলোচনা শুরু করুন!</p>
-                    </div>
-                    @endforelse
-                </div>
-            </div>
+            <livewire:article-comments :article="$article" />
         </div>
     </div>
 </section>
@@ -250,7 +180,7 @@
     <h2 class="section-label">সংশ্লিষ্ট সংবাদ</h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         @foreach($related as $story)
-        <a href="{{ route('article.show', $story->slug) }}" class="group">
+        <a wire:navigate href="{{ route('article.show', $story->slug) }}" class="group">
             <div class="aspect-[16/9] bg-[#0d0d0d] dark:bg-[#1a1a1a] overflow-hidden relative mb-3">
                 @if($story->has_video)
                 @include('partials.youtube-embed', ['videoUrl' => $story->video_url, 'mode' => 'thumb'])
@@ -334,108 +264,79 @@
 </div>
 
 <script>
-    // Reading Progress
-    window.addEventListener('scroll', function() {
-        var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-        var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        var scrolled = (winScroll / height) * 100;
-        var progressBar = document.getElementById('reading-progress');
-        if (progressBar) {
-            progressBar.style.width = scrolled + '%';
+    (function() {
+        if (!window.__readingProgressBound) {
+            window.__readingProgressBound = true;
+            window.addEventListener('scroll', function() {
+                var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+                var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                var scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+                var progressBar = document.getElementById('reading-progress');
+                if (progressBar) {
+                    progressBar.style.width = scrolled + '%';
+                }
+            }, { passive: true });
         }
-    });
 
-    document.addEventListener('DOMContentLoaded', function() {
-        // Dynamic Table of Contents
-        const articleBody = document.querySelector('.article-body');
-        const tocContainer = document.getElementById('toc-container');
-        const tocList = document.getElementById('toc-list');
-        
-        if (articleBody && tocContainer && tocList) {
-            const headings = articleBody.querySelectorAll('h2, h3');
-            if (headings.length > 0) {
-                tocContainer.classList.remove('hidden');
-                headings.forEach((heading, index) => {
-                    const id = 'heading-' + index;
-                    heading.id = id;
-                    const li = document.createElement('li');
-                    li.className = heading.tagName === 'H3' ? 'ml-4 text-xs' : 'font-semibold text-[#1a1a1a] dark:text-white';
-                    const a = document.createElement('a');
-                    a.href = '#' + id;
-                    a.className = 'hover:text-[#E02020] transition-colors';
-                    a.innerText = heading.innerText;
-                    li.appendChild(a);
-                    tocList.appendChild(li);
+        function initArticleShow() {
+            const articleBody = document.querySelector('.article-body');
+            const tocContainer = document.getElementById('toc-container');
+            const tocList = document.getElementById('toc-list');
+
+            if (articleBody && tocContainer && tocList && tocList.dataset.built !== '1') {
+                tocList.dataset.built = '1';
+                const headings = articleBody.querySelectorAll('h2, h3');
+                if (headings.length > 0) {
+                    tocContainer.classList.remove('hidden');
+                    headings.forEach((heading, index) => {
+                        const id = 'heading-' + index;
+                        heading.id = id;
+                        const li = document.createElement('li');
+                        li.className = heading.tagName === 'H3' ? 'ml-4 text-xs' : 'font-semibold text-[#1a1a1a] dark:text-white';
+                        const a = document.createElement('a');
+                        a.href = '#' + id;
+                        a.className = 'hover:text-[#E02020] transition-colors';
+                        a.innerText = heading.innerText;
+                        li.appendChild(a);
+                        tocList.appendChild(li);
+                    });
+                }
+            }
+
+            const focusToggle = document.getElementById('focusModeToggle');
+            if (focusToggle && focusToggle.dataset.bound !== '1') {
+                focusToggle.dataset.bound = '1';
+                focusToggle.addEventListener('click', function() {
+                    document.body.classList.toggle('focus-mode');
+                    if (document.body.classList.contains('focus-mode')) {
+                        focusToggle.innerHTML = '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg> ফোকাস বন্ধ';
+                    } else {
+                        focusToggle.innerHTML = '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg> ফোকাস মোড';
+                    }
+                });
+            }
+
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            if (articleBody && lightbox && lightboxImg && lightbox.dataset.bound !== '1') {
+                lightbox.dataset.bound = '1';
+                articleBody.querySelectorAll('img').forEach(img => {
+                    img.addEventListener('click', function() {
+                        lightboxImg.src = this.src;
+                        lightbox.classList.add('active');
+                        document.body.classList.add('lightbox-active');
+                    });
+                });
+
+                lightbox.addEventListener('click', function() {
+                    lightbox.classList.remove('active');
+                    document.body.classList.remove('lightbox-active');
                 });
             }
         }
 
-        // Focus Mode Toggle
-        const focusToggle = document.getElementById('focusModeToggle');
-        if (focusToggle) {
-            focusToggle.addEventListener('click', function() {
-                document.body.classList.toggle('focus-mode');
-                if (document.body.classList.contains('focus-mode')) {
-                    focusToggle.innerHTML = '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg> ফোকাস বন্ধ';
-                } else {
-                    focusToggle.innerHTML = '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg> ফোকাস মোড';
-                }
-            });
-        }
-
-        // Comment Reply (single-form: sets parent_id, scrolls to form, shows reply-to bar)
-        const commentForm = document.getElementById('comment-form');
-        const parentIdInput = document.getElementById('comment-parent-id');
-        const replyToBar = document.getElementById('reply-to-bar');
-        const replyToName = document.getElementById('reply-to-name');
-        const replyCancel = document.getElementById('reply-cancel');
-
-        function clearReplyState() {
-            if (!parentIdInput) return;
-            parentIdInput.value = '';
-            if (replyToBar) replyToBar.classList.add('hidden');
-            if (replyToBar) replyToBar.classList.remove('flex');
-            if (replyToName) replyToName.textContent = '';
-        }
-
-        document.querySelectorAll('.comment-reply-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                if (!parentIdInput) return;
-                parentIdInput.value = this.dataset.commentId;
-                if (replyToName) replyToName.textContent = this.dataset.authorName;
-                if (replyToBar) {
-                    replyToBar.classList.remove('hidden');
-                    replyToBar.classList.add('flex');
-                }
-                if (commentForm) {
-                    commentForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    const ta = commentForm.querySelector('textarea[name="body"]');
-                    if (ta) setTimeout(function () { ta.focus(); }, 300);
-                }
-            });
-        });
-
-        if (replyCancel) replyCancel.addEventListener('click', clearReplyState);
-        if (commentForm) commentForm.addEventListener('reset', clearReplyState);
-
-        // Image Lightbox
-        const lightbox = document.getElementById('lightbox');
-        const lightboxImg = document.getElementById('lightbox-img');
-        if (articleBody && lightbox && lightboxImg) {
-            const images = articleBody.querySelectorAll('img');
-            images.forEach(img => {
-                img.addEventListener('click', function() {
-                    lightboxImg.src = this.src;
-                    lightbox.classList.add('active');
-                    document.body.classList.add('lightbox-active');
-                });
-            });
-
-            lightbox.addEventListener('click', function() {
-                lightbox.classList.remove('active');
-                document.body.classList.remove('lightbox-active');
-            });
-        }
-    });
+        document.addEventListener('DOMContentLoaded', initArticleShow);
+        document.addEventListener('livewire:navigated', initArticleShow);
+    })();
 </script>
 @endsection

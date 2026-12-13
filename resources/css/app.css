@@ -1331,6 +1331,18 @@ div:hover > .btn-save {
     outline-offset: 2px;
 }
 
+/* Livewire SPA navigation progress bar & smooth view transition */
+:root {
+    --livewire-progress-bar-color: #E02020;
+}
+#nprogress .bar {
+    background: #E02020 !important;
+    height: 3px !important;
+}
+#nprogress .peg {
+    box-shadow: 0 0 10px #E02020, 0 0 5px #E02020 !important;
+}
+
 /* Reduced motion — disable/degrade all animations and smooth scrolling */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {

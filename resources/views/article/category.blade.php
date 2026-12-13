@@ -25,7 +25,7 @@
         <div class="lg:col-span-8">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 @foreach($articles as $article)
-                <a href="{{ route('article.show', $article->slug) }}" class="group {{ $loop->first ? 'md:col-span-2 md:grid md:grid-cols-2 md:gap-6' : '' }}">
+                <a wire:navigate href="{{ route('article.show', $article->slug) }}" class="group {{ $loop->first ? 'md:col-span-2 md:grid md:grid-cols-2 md:gap-6' : '' }}">
                     <div class="aspect-[16/9] {{ $loop->first ? 'md:aspect-auto md:h-full md:min-h-[280px]' : '' }} bg-[#0d0d0d] dark:bg-[#1a1a1a] overflow-hidden relative mb-3">
                         @if($article->has_video)
                         @include('partials.youtube-embed', ['videoUrl' => $article->video_url, 'mode' => 'thumb'])

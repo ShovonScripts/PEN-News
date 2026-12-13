@@ -76,86 +76,103 @@
 
     <script>
     (function() {
-        var carousel = document.getElementById('sliderCarousel');
-        var track = document.getElementById('sliderTrack');
-        var progressBar = document.getElementById('sliderProgressBar');
-        if (!track || !carousel) return;
-        var total = {{ $sliderArticles->count() }};
-        var current = 0;
-        var interval = 5000;
-        var autoplay;
-        var progressStart;
-        var touchStartX = 0;
+        function initHomeSlider() {
+            var carousel = document.getElementById('sliderCarousel');
+            var track = document.getElementById('sliderTrack');
+            var progressBar = document.getElementById('sliderProgressBar');
+            if (!track || !carousel || carousel.dataset.bound === '1') return;
+            carousel.dataset.bound = '1';
 
-        function goToSlide(index) {
-            current = index;
-            track.style.transform = 'translateX(-' + (current * 100) + '%)';
-            document.querySelectorAll('.slider-dot').forEach(function(dot, i) {
-                dot.className = 'w-2 h-2 md:w-3 md:h-3 rounded-full transition-all duration-300 slider-dot ' + (i === current ? 'bg-[#E02020] w-4 md:w-6' : 'bg-white/50 hover:bg-white/80');
-            });
-            resetAutoplay();
-        }
+            var total = {{ $sliderArticles->count() }};
+            var current = 0;
+            var interval = 5000;
+            var autoplay;
+            var progressStart;
+            var touchStartX = 0;
 
-        function nextSlide() {
-            goToSlide((current + 1) % total);
-        }
-
-        function prevSlide() {
-            goToSlide((current - 1 + total) % total);
-        }
-
-        function resetAutoplay() {
-            clearInterval(autoplay);
-            if (progressBar) { progressBar.style.transition = 'none'; progressBar.style.width = '0%'; }
-            progressStart = Date.now();
-            autoplay = setInterval(tick, 50);
-        }
-
-        function tick() {
-            var elapsed = Date.now() - progressStart;
-            var pct = Math.min((elapsed / interval) * 100, 100);
-            if (progressBar) { progressBar.style.transition = 'none'; progressBar.style.width = pct + '%'; }
-            if (pct >= 100) nextSlide();
-        }
-
-        window.goToSlide = goToSlide;
-        window.nextSlide = nextSlide;
-        window.prevSlide = prevSlide;
-
-        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        function stopAutoplay() {
-            clearInterval(autoplay);
-            if (progressBar) { progressBar.style.transition = 'none'; progressBar.style.width = '0%'; }
-        }
-
-        if (!reducedMotion) {
-            resetAutoplay();
-        }
-
-        carousel.addEventListener('mouseenter', function() { if (!reducedMotion) stopAutoplay(); });
-        carousel.addEventListener('mouseleave', function() { if (!reducedMotion) resetAutoplay(); });
-
-        // Pause autoplay while the slider has keyboard focus; resume when focus leaves.
-        carousel.addEventListener('focusin', function() { if (!reducedMotion) stopAutoplay(); });
-        carousel.addEventListener('focusout', function(e) {
-            if (reducedMotion) return;
-            if (!carousel.contains(e.relatedTarget)) resetAutoplay();
-        });
-
-        carousel.addEventListener('touchstart', function(e) { touchStartX = e.changedTouches[0].screenX; }, {passive:true});
-        carousel.addEventListener('touchend', function(e) {
-            var diff = touchStartX - e.changedTouches[0].screenX;
-            if (Math.abs(diff) > 50) {
-                diff > 0 ? nextSlide() : prevSlide();
+            function goToSlide(index) {
+                current = index;
+                track.style.transform = 'translateX(-' + (current * 100) + '%)';
+                document.querySelectorAll('.slider-dot').forEach(function(dot, i) {
+                    dot.className = 'w-2 h-2 md:w-3 md:h-3 rounded-full transition-all duration-300 slider-dot ' + (i === current ? 'bg-[#E02020] w-4 md:w-6' : 'bg-white/50 hover:bg-white/80');
+                });
+                resetAutoplay();
             }
-        }, {passive:true});
 
-        document.addEventListener('keydown', function(e) {
-            if (!document.contains(carousel)) return;
-            if (e.key === 'ArrowLeft') prevSlide();
-            if (e.key === 'ArrowRight') nextSlide();
-        });
+            function nextSlide() {
+                goToSlide((current + 1) % total);
+            }
+
+            function prevSlide() {
+                goToSlide((current - 1 + total) % total);
+            }
+
+            function stopAutoplay() {
+                clearInterval(autoplay);
+                if (progressBar) { progressBar.style.transition = 'none'; progressBar.style.width = '0%'; }
+            }
+
+            function resetAutoplay() {
+                clearInterval(autoplay);
+                if (progressBar) { progressBar.style.transition = 'none'; progressBar.style.width = '0%'; }
+                progressStart = Date.now();
+                autoplay = setInterval(tick, 50);
+            }
+
+            function tick() {
+                var elapsed = Date.now() - progressStart;
+                var pct = Math.min((elapsed / interval) * 100, 100);
+                if (progressBar) { progressBar.style.transition = 'none'; progressBar.style.width = pct + '%'; }
+                if (pct >= 100) nextSlide();
+            }
+
+            window.goToSlide = goToSlide;
+            window.nextSlide = nextSlide;
+            window.prevSlide = prevSlide;
+            window.__stopPenSlider = stopAutoplay;
+
+            var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            if (!reducedMotion) {
+                resetAutoplay();
+            }
+
+            carousel.addEventListener('mouseenter', function() { if (!reducedMotion) stopAutoplay(); });
+            carousel.addEventListener('mouseleave', function() { if (!reducedMotion) resetAutoplay(); });
+
+            carousel.addEventListener('focusin', function() { if (!reducedMotion) stopAutoplay(); });
+            carousel.addEventListener('focusout', function(e) {
+                if (reducedMotion) return;
+                if (!carousel.contains(e.relatedTarget)) resetAutoplay();
+            });
+
+            carousel.addEventListener('touchstart', function(e) { touchStartX = e.changedTouches[0].screenX; }, {passive:true});
+            carousel.addEventListener('touchend', function(e) {
+                var diff = touchStartX - e.changedTouches[0].screenX;
+                if (Math.abs(diff) > 50) {
+                    diff > 0 ? nextSlide() : prevSlide();
+                }
+            }, {passive:true});
+
+            if (!window.__penSliderKeyBound) {
+                window.__penSliderKeyBound = true;
+                document.addEventListener('keydown', function(e) {
+                    var c = document.getElementById('sliderCarousel');
+                    if (!c || !document.contains(c)) return;
+                    if (e.key === 'ArrowLeft' && window.prevSlide) window.prevSlide();
+                    if (e.key === 'ArrowRight' && window.nextSlide) window.nextSlide();
+                });
+            }
+        }
+
+        initHomeSlider();
+        if (!window.__penSliderNavBound) {
+            window.__penSliderNavBound = true;
+            document.addEventListener('livewire:navigating', function() {
+                if (window.__stopPenSlider) window.__stopPenSlider();
+            });
+            document.addEventListener('livewire:navigated', initHomeSlider);
+        }
     })();
     </script>
     @endif
@@ -385,38 +402,7 @@
             @include('partials.ads.sidebar')
 
             {{-- Newsletter --}}
-            <div class="bg-[#0d0d0d] dark:bg-[#1a1a1a] border border-[#333] p-3">
-                <svg class="h-5 w-5 text-white/40 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                <h3 class="text-sm font-bold text-white mb-1">নিউজলেটার</h3>
-                <p class="text-xs text-white/50 mb-2">সাপ্তাহিক ডাইজেস্ট পেতে সাবস্ক্রাইব করুন</p>
-                <form id="newsletterForm" class="flex gap-1.5" onsubmit="return handleNewsletterSubmit(event)">
-                    <label for="newsletter-email" class="sr-only">নিউজলেটার ইমেইল</label>
-                    <input type="email" id="newsletter-email" name="email" placeholder="ইমেইল ঠিকানা" required class="flex-1 px-2.5 py-1.5 text-sm text-[#1a1a1a] dark:text-white bg-white dark:bg-[#2a2a2a] border-0 focus:outline-none focus:ring-2 focus:ring-[#E02020]">
-                    <button type="submit" class="bg-[#E02020] text-white px-3 py-1.5 text-sm font-medium hover:bg-red-700 transition shrink-0">সাবস্ক্রাইব</button>
-                </form>
-                <p id="newsletterMsg" class="text-xs mt-1.5 hidden"></p>
-                <script>
-                function handleNewsletterSubmit(e){
-                    e.preventDefault();
-                    var form=e.target,btn=form.querySelector('button'),email=form.querySelector('input').value.trim(),msg=document.getElementById('newsletterMsg');
-                    if(!email)return false;
-                    btn.disabled=true;btn.textContent='...';
-                    fetch('{{ route("newsletter.subscribe") }}',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify({email:email})})
-                    .then(function(r){return r.json().then(function(d){return {ok:r.ok,data:d};});}).then(function(res){
-                        msg.textContent=res.data.message || (res.ok ? 'সাবস্ক্রাইব সফল হয়েছে!' : 'একটি সমস্যা হয়েছে।');
-                        msg.className='text-xs mt-1.5 '+(res.ok ? 'text-green-400' : 'text-red-400');
-                        msg.classList.remove('hidden');
-                        if(res.ok) form.querySelector('input').value='';
-                        btn.disabled=false;btn.textContent='সাবস্ক্রাইব';
-                        setTimeout(function(){msg.classList.add('hidden')},4000);
-                    }).catch(function(){
-                        msg.textContent='একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।';msg.className='text-xs mt-1.5 text-red-400';msg.classList.remove('hidden');
-                        btn.disabled=false;btn.textContent='সাবস্ক্রাইব';
-                    });
-                    return false;
-                }
-                </script>
-            </div>
+            <livewire:newsletter-subscribe />
 
             {{-- Facebook Page Plugin --}}
             @php

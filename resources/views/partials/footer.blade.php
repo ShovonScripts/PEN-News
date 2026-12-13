@@ -52,13 +52,13 @@
             <div class="md:col-span-2">
                 <h4 class="font-semibold text-sm text-white/80 mb-5 uppercase tracking-wider">দ্রুত লিংক</h4>
                 <ul class="space-y-3 text-sm">
-                    <li><a href="/" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>প্রথম পাতা</a></li>
-                    <li><a href="{{ route('staff.index') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>আমাদের টিম</a></li>
-                    <li><a href="{{ route('contact.index') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>যোগাযোগ</a></li>
-                    <li><a href="{{ route('archive.index') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>আর্কাইভ</a></li>
-                    <li><a href="{{ route('search.index') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>অনুসন্ধান</a></li>
-                    <li><a href="{{ route('pages.privacy') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>প্রাইভেসি পলিসি</a></li>
-                    <li><a href="{{ route('pages.terms') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>শর্তাবলী</a></li>
+                    <li><a wire:navigate href="/" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>প্রথম পাতা</a></li>
+                    <li><a wire:navigate href="{{ route('staff.index') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>আমাদের টিম</a></li>
+                    <li><a wire:navigate href="{{ route('contact.index') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>যোগাযোগ</a></li>
+                    <li><a wire:navigate href="{{ route('archive.index') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>আর্কাইভ</a></li>
+                    <li><a wire:navigate href="{{ route('search.index') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>অনুসন্ধান</a></li>
+                    <li><a wire:navigate href="{{ route('pages.privacy') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>প্রাইভেসি পলিসি</a></li>
+                    <li><a wire:navigate href="{{ route('pages.terms') }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020]"></span>শর্তাবলী</a></li>
                 </ul>
             </div>
 
@@ -67,7 +67,7 @@
                 <h4 class="font-semibold text-sm text-white/80 mb-5 uppercase tracking-wider">বিষয়</h4>
                 <ul class="space-y-3 text-sm columns-2">
                     @foreach($footerCategories as $cat)
-                    <li><a href="{{ route('article.category', $cat->slug) }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020] shrink-0"></span>{{ $cat->name_bn }}</a></li>
+                    <li><a wire:navigate href="{{ route('article.category', $cat->slug) }}" class="text-white/70 hover:text-white transition flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#E02020] shrink-0"></span>{{ $cat->name_bn }}</a></li>
                     @endforeach
                 </ul>
             </div>
